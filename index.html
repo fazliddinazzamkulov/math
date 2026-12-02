@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>(a + b)² ойындары</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE winter classroom launcher for an interactive board: two huge doors into two games
+   IDEA a game shelf: the formula on top, a tree card and a square card below
+   PICTURE each card carries its game's own picture: the New Year tree and the a²/ab/ab/b² square
+   COLOUR white winter ground, ink; lime a², blue 2ab, orange b²; green tree
+   TYPE Inter Tight 800 for formula and titles, Inter for text
+   LAYOUT formula and language on top, two equal cards filling the screen; stacked on a phone */
+:root{color-scheme:light;--ink:#0e100d;--mute:#5b6155;--line:#e3e6de;--c0:#c4f135;--c1:#3d5afe;--c2:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;gap:clamp(14px,2vw,28px);padding:clamp(16px,3vw,48px);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;background:linear-gradient(#fff 55%,#e9f4fb);touch-action:manipulation}
+.f{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:800}
+:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:clamp(32px,5vw,72px);line-height:1}
+.chip{padding:2px 14px;border-radius:14px}
+.k0{background:var(--c0)}.k1{background:var(--c1);color:#fff}.k2{background:var(--c2)}
+.seg{display:inline-flex;gap:3px;padding:4px;border-radius:14px;background:#f2f4ee}
+.seg button{border:0;background:none;min-height:52px;padding:0 20px;border-radius:11px;font:700 18px Inter,sans-serif;color:var(--mute);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);min-height:0}
+.card{min-height:0;display:flex;flex-direction:column;gap:12px;padding:clamp(18px,2.4vw,36px);border-radius:32px;text-decoration:none;color:var(--ink);transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card.tree{background:#e3f4e8}
+.card.sq{background:#eceffe}
+.card svg{flex:1 1 0;width:100%;height:0;min-height:140px}
+.card h2{margin:0;font-size:clamp(34px,4vw,64px);line-height:1;letter-spacing:-.02em}
+.card p{margin:0;font-size:clamp(17px,1.5vw,24px);color:var(--mute)}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="formula f" aria-label="(a + b)² = a² + 2ab + b²">(a + b)² = <span class="chip k0">a²</span>+<span class="chip k1">2ab</span>+<span class="chip k2">b²</span></div>
+  <div class="seg" id="lang"><button data-v="kk">ҚАЗ</button><button data-v="ru">РУС</button><button data-v="en">ENG</button></div>
+</div>
+<div class="cards">
+  <a class="card tree" href="tree.html">
+    <svg viewBox="0 0 220 262" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="110" cy="252" rx="92" ry="9" fill="#cfe6d6"/><rect x="98" y="224" width="24" height="26" rx="3" fill="#7a4f2a"/><path d="M110 118L20 228H200Z" fill="#2f9e5b"/><path d="M110 118L200 228H110Z" fill="#27884e"/><path d="M110 64L40 160H180Z" fill="#2f9e5b"/><path d="M110 64L180 160H110Z" fill="#27884e"/><path d="M110 24L60 98H160Z" fill="#2f9e5b"/><path d="M110 24L160 98H110Z" fill="#27884e"/><g stroke="#0e100d" stroke-width="1.6"><circle cx="56" cy="210" r="9.5" fill="#ef3b2d"/><circle cx="138" cy="204" r="9.5" fill="#ffc531"/><circle cx="100" cy="132" r="9.5" fill="#fff"/><circle cx="154" cy="150" r="9.5" fill="#c4f135"/><circle cx="94" cy="84" r="9.5" fill="#3d5afe"/><circle cx="166" cy="212" r="9.5" fill="#ff8a3d"/></g><polygon points="110,5 114.4,16 126.2,16.7 117.1,24.3 120,35.8 110,29.4 100,35.8 102.9,24.3 93.8,16.7 105.6,16" fill="#ffc531" stroke="#e0a100" stroke-width="2"/></svg>
+    <h2 class="f" data-t="tree">Шыршаны безендір</h2>
+    <p data-t="tree_d"></p>
+  </a>
+  <a class="card sq" href="square.html">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g font-family="Inter Tight,Inter,sans-serif" font-weight="800" text-anchor="middle"><rect x="40" y="40" width="200" height="200" rx="12" fill="#c4f135"/><rect x="246" y="40" width="114" height="200" rx="12" fill="#3d5afe"/><rect x="40" y="246" width="200" height="114" rx="12" fill="#3d5afe"/><rect x="246" y="246" width="114" height="114" rx="12" fill="#ff8a3d"/><text x="140" y="160" font-size="64" fill="#0e100d">x²</text><text x="303" y="155" font-size="44" fill="#fff">3x</text><text x="140" y="318" font-size="44" fill="#fff">3x</text><text x="303" y="320" font-size="52" fill="#0e100d">9</text></g></svg>
+    <h2 class="f" data-t="sq">Квадрат құрастыр</h2>
+    <p data-t="sq_d"></p>
+  </a>
+</div>
+<script>
+{
+const T={kk:{tree:'Шыршаны безендір',tree_d:'3 топ · әр дұрыс жауап шыршаға ойыншық ілейді',sq:'Квадрат құрастыр',sq_d:'3 топ · квадратты a², ab, ab, b² бөліктерінен жина'},
+ru:{tree:'Наряди ёлку',tree_d:'3 команды · каждый верный ответ вешает игрушку на ёлку',sq:'Собери квадрат',sq_d:'3 команды · собери квадрат из частей a², ab, ab, b²'},
+en:{tree:'Decorate the tree',tree_d:'3 teams · every right answer hangs a toy on your tree',sq:'Build the square',sq_d:'3 teams · build the square from a², ab, ab, b²'}};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+let lang=(get('aplusb')||get('aplusb-sq')||{}).lang||'kk';
+function render(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=T[lang][el.dataset.t]});document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===lang))}
+document.getElementById('lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.v;
+  ['aplusb','aplusb-sq'].forEach(k=>{try{const s=get(k)||{};s.lang=lang;if(!s.names)s.names=['','',''];localStorage.setItem(k,JSON.stringify(s))}catch(e){}});render()};
+render();
+}
+</script>
+</body>
+</html>
