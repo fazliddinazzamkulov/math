@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тўла эҳтимоллик ва Байес формуласи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15191B;--paper:#F6F7F2;--card:#FDFEFB;--mut:#48514C;--lime:#A3E635;--tint:#EAF6CC;--line:#D6DCCF;--prior:#AEB6A8;--dk:#15191B;--dkt:#F2F5EC;--dkm:#B9C2B4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0E1112;overflow:hidden;font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;transform:translate(-50%,-50%)}
+.slide{position:absolute;inset:0;padding:128px;background:var(--paper);font-size:32px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible}
+.slide.dark{background:var(--dk);color:var(--dkt)}
+.slide.limebg{background:var(--lime)}
+p,h1,h2,h3{margin:0}
+.t{font-size:64px;font-weight:800;line-height:1.08;letter-spacing:-1px;margin-bottom:48px}
+.lead{color:var(--mut)}
+.dark .lead{color:var(--dkm)}
+.sm{font-size:26px;color:var(--mut)}
+.f{font-size:44px;font-weight:700;white-space:nowrap}
+.fm{font-size:36px;font-weight:700;white-space:nowrap}
+.row{display:flex;gap:64px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:28px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:36px 44px}
+.tintp{background:var(--tint);border-radius:28px;padding:40px 48px}
+/* motion */
+.slide.on .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 130ms + 150ms)}
+@keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+.slide.on .pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i,0) * 130ms + 150ms)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.frag{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease}
+.frag.shown{opacity:1;transform:none}
+.slide.on .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease forwards;animation-delay:calc(var(--i,0) * 120ms + 200ms)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.grow{width:0}
+.slide.on .grow,.frag.shown .grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 150ms + 300ms)}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.grow{width:var(--w)}.frag{opacity:1;transform:none}.draw{stroke-dasharray:none!important}}
+/* ui */
+#ui{position:fixed;right:12px;bottom:12px;width:min(520px,calc(100% - 24px));border-radius:16px;background:rgba(21,25,27,.88);display:flex;align-items:center;gap:10px;padding:8px 10px;opacity:.35;transition:opacity .3s;z-index:5}
+#ui:hover,#ui:focus-within{opacity:1}
+#ui button{width:44px;height:44px;border-radius:12px;border:0;background:#262c2e;color:#F2F5EC;display:grid;place-items:center;cursor:pointer}
+#ui button:focus-visible{outline:3px solid var(--lime)}
+#ui svg{width:22px;height:22px}
+#cnt{color:#F2F5EC;font-size:15px;font-weight:600;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+#bar{flex:1;height:6px;background:#2b3133;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .4s}
+#ui{right:calc(var(--pw,0px) + 12px);transition:opacity .3s,right .3s}
+#mini{color:var(--lime);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;padding:0 6px}
+#stage{transition:left .3s}
+#ink{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;pointer-events:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+/* teacher panel */
+#tp{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:100%;background:#15191B;color:#F2F5EC;display:flex;flex-direction:column;font:15px/1.4 Inter,system-ui,sans-serif;z-index:10;transform:translateX(100%);transition:transform .3s;border-left:1px solid #2C3336}
+#tp.open{transform:none}
+#tp [hidden]{display:none!important}
+body.narrow #tp{box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+#tp button,#tp input,#tp select,#tp textarea{font-family:inherit}
+#tp button:focus-visible,#tp input:focus-visible,#tp select:focus-visible,#tp textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.tph{display:flex;justify-content:space-between;align-items:center;padding:12px 10px 4px 18px;font-weight:800;font-size:17px}
+.tph button{width:44px;height:44px;background:none;border:0;color:#9AA396;cursor:pointer;display:grid;place-items:center}
+.tph svg{width:22px;height:22px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 10px 10px;border-bottom:1px solid #2C3336}
+.tb{background:none;border:0;color:#9AA396;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;cursor:pointer;min-height:58px}
+.tb svg{width:22px;height:22px}
+.tb.on{background:#232A2C;color:var(--lime)}
+.pane{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pane[hidden]{display:none}
+.btn{background:var(--lime);color:#15191B;border:0;border-radius:12px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer;padding:0 14px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn2,.seg button{background:#232A2C;color:#F2F5EC;border:1px solid #343C3F;border-radius:12px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer;padding:0 10px}
+.btn2:hover,.seg button:hover,.tb:hover{background:#2A3234}
+.w{width:100%}
+.btn2:disabled{opacity:.4;cursor:default}
+.sq{width:44px;flex:none;padding:0;font-size:22px}
+#tp input,#tp select,#tp textarea{background:#0F1314;color:#F2F5EC;border:1px solid #343C3F;border-radius:10px;font-size:16px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+#tp textarea{resize:vertical;min-height:110px}
+.rowi{display:flex;gap:8px;align-items:center}
+.rowi>input,.rowi>select{flex:1;min-width:0}
+.rowi span{color:#9AA396;flex:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tdisp{font-weight:800;font-size:88px;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-2px;padding:12px 0 4px}
+.tbarw{height:8px;background:#2C3336;border-radius:4px;overflow:hidden}
+#tbar{display:block;height:100%;width:100%;background:var(--lime);transition:width 1s linear}
+#tp.alarm .tdisp{color:#EF4B3C;animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.35}}
+.tend{color:#EF4B3C;font-weight:800;font-size:20px;text-align:center;margin:0}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.slist li{display:flex;align-items:center;background:#1E2426;border-radius:10px}
+.slist .nm{flex:1;text-align:left;background:none;border:0;color:inherit;font-size:16px;font-weight:500;padding:10px 12px;cursor:pointer;min-height:44px}
+.slist .abs .nm{color:#6F786C;text-decoration:line-through}
+.slist .x{width:44px;height:44px;background:none;border:0;color:#9AA396;font-size:22px;cursor:pointer;flex:none}
+.slist li.empty{background:none}
+.muted,.empty{color:#9AA396;font-size:14px;margin:0;line-height:1.45}
+#tp details summary{cursor:pointer;color:#C9D2C4;padding:8px 0;min-height:28px}
+#tp details textarea{margin:6px 0 8px}
+.pbox{background:#1E2426;border-radius:16px;min-height:170px;display:grid;place-items:center;padding:16px}
+.pname{font-weight:800;font-size:34px;line-height:1.15;text-align:center;margin:0;overflow-wrap:anywhere}
+.pname.hit{color:var(--lime);animation:hit .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hit{from{transform:scale(.7)}}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#tp .ck input{width:20px;height:20px;min-height:0;accent-color:var(--lime);padding:0}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button.on{background:var(--lime);color:#15191B;border-color:var(--lime)}
+#psz{grid-template-columns:repeat(3,1fr)}
+.glist{display:flex;flex-direction:column;gap:8px}
+.gc{background:#1E2426;border-radius:14px;padding:8px 10px 10px 12px;border-left:6px solid var(--gc)}
+.gc.top{box-shadow:inset 0 0 0 2px var(--gc)}
+.gh{display:flex;align-items:center;gap:8px}
+#tp .gh input{flex:1;background:none;border:0;padding:6px 0;font-weight:700;min-height:40px}
+.sc{display:flex;align-items:center;gap:6px;flex:none}
+.sc button{width:40px;height:40px;border-radius:10px;border:0;background:#2C3336;color:#F2F5EC;font-size:22px;cursor:pointer}
+.sc b{font-weight:800;font-size:26px;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.gc p{margin:4px 0 0;color:#C9D2C4;font-size:14px}
+.sw{display:flex;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid #343C3F;cursor:pointer}
+.sw button.on{border-color:#F2F5EC;box-shadow:0 0 0 2px #15191B inset}
+#pentg.on{background:#EF4B3C;color:#fff}
+.tabs{grid-template-columns:repeat(3,1fr)!important}
+.tb{flex-direction:row!important;justify-content:flex-start;gap:8px!important;min-height:46px!important;padding:6px 10px!important;font-size:13px!important}
+.tb svg{width:20px!important;height:20px!important;flex:none}
+.pane-in{display:flex;flex-direction:column;gap:12px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#0F1314;border-radius:12px}
+.seg2 button{background:none;border:0;color:#9AA396;min-height:40px;border-radius:9px;font-weight:700;font-size:15px;cursor:pointer}
+.seg2 button.on{background:#2C3336;color:#F2F5EC}
+.slist .pm{width:36px;height:36px;border-radius:9px;border:0;background:#2C3336;color:#F2F5EC;font-size:20px;cursor:pointer;flex:none}
+.slist .pv{min-width:30px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.slist .x{width:38px!important}
+.nbox{background:#1E2426;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px 12px}
+.nbox svg.loud{animation:wob .45s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.nlab{font-weight:800;font-size:22px;margin:0}
+.nlab.loud{color:#FF8A7A}.nlab.mid{color:#F2C94C}.nlab.sleep{color:#9FD4FF}.nlab.off{color:#9AA396}
+.nbar{position:relative;height:18px;background:#2C3336;border-radius:9px;overflow:visible}
+.nbar i{display:block;height:100%;width:0;border-radius:9px;background:#A3E635;transition:width .1s linear}
+.nbar b{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#F2F5EC;border-radius:2px}
+.nr{gap:12px}
+#tp .nr input{min-height:0;padding:0;accent-color:#A3E635;border:0;background:none}
+.nr b{min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.nsil{margin:0;display:flex;justify-content:space-between;align-items:baseline;color:#C9D2C4}
+.nsil b{font-size:30px;font-weight:800;color:#F2F5EC;font-variant-numeric:tabular-nums}
+#ngo.on,#wbtg.on{background:#EF4B3C;color:#fff;border-color:#EF4B3C}
+#wb{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#FDFEFB;z-index:2;background-image:radial-gradient(#D6DCCF 2px,transparent 2px);background-size:48px 48px}
+#wb[hidden]{display:none}
+body.erase #ink{cursor:cell}
+#dark{position:fixed;inset:0;background:#000;z-index:30;display:grid;place-items:end center;padding-bottom:28px;cursor:pointer}
+#dark[hidden]{display:none}
+#dark span{color:#3a3f40;font-size:15px}
+
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 cover -->
+<section class="slide dark">
+<style>
+.cv{display:flex;align-items:center;justify-content:space-between;gap:64px;height:824px}
+.eb{font-size:32px;font-weight:700;color:var(--lime);margin-bottom:28px}
+.ht{font-size:96px;font-weight:800;line-height:1.05;letter-spacing:-2px}
+.cvs{font-size:32px;color:var(--dkm);margin-top:40px}
+.slide.on .d1{animation:roll1 1.1s cubic-bezier(.2,.8,.3,1) both .2s}
+.slide.on .d2{animation:roll2 1.2s cubic-bezier(.2,.8,.3,1) both .45s}
+@keyframes roll1{from{opacity:0;transform:translate(-260px,-180px) rotate(-200deg)}to{opacity:1;transform:none}}
+@keyframes roll2{from{opacity:0;transform:translate(260px,-260px) rotate(240deg)}to{opacity:1;transform:none}}
+.d1,.d2{transform-box:fill-box;transform-origin:center}
+</style>
+<div class="cv">
+<div style="width:1040px">
+<p class="eb a" style="--i:0">28-§</p>
+<h1 class="ht a" style="--i:1">Тўла эҳтимоллик формуласи. Байес формуласи</h1>
+<p class="cvs a" style="--i:2">Алгебра ва анализ асослари · 10-синф</p>
+</div>
+<svg width="560" height="560" viewBox="0 0 560 560" aria-label="Ўйин соққалари"><g class="d1"><g transform="rotate(-12 190 250)"><rect x="72" y="136" width="260" height="260" rx="44" fill="#0B0E0F"/><rect x="60" y="120" width="260" height="260" rx="44" fill="#F6F7F2"/><circle cx="130" cy="190" r="22" fill="#15191B"/><circle cx="250" cy="190" r="22" fill="#15191B"/><circle cx="190" cy="250" r="22" fill="#15191B"/><circle cx="130" cy="310" r="22" fill="#15191B"/><circle cx="250" cy="310" r="22" fill="#15191B"/></g></g><g class="d2"><g transform="rotate(14 380 370)"><rect x="272" y="266" width="240" height="240" rx="40" fill="#0B0E0F"/><rect x="260" y="250" width="240" height="240" rx="40" fill="#A3E635"/><circle cx="325" cy="315" r="20" fill="#15191B"/><circle cx="380" cy="370" r="20" fill="#15191B"/><circle cx="435" cy="425" r="20" fill="#15191B"/></g></g></svg>
+</div>
+</section>
+
+<!-- 2 terms -->
+<section class="slide">
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:30px}
+.tbl th{text-align:left;font-size:28px;color:var(--mut);font-weight:700;padding:14px 18px;border-bottom:3px solid var(--ink)}
+.tbl td{padding:16px 18px;border-bottom:2px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-weight:700}
+</style>
+<h2 class="t a">Таянч тушунчалар</h2>
+<p class="lead a" style="--i:1;margin-bottom:40px">Мақсад: тўла эҳтимоллик ва Байес формулаларини ўрганиш, масалалар ечишда қўллаш.</p>
+<table class="tbl">
+<tr class="a" style="--i:2"><th style="width:25%">Ўзбекча</th><th style="width:25%">Қазақша</th><th style="width:25%">Русча</th><th style="width:25%">English</th></tr>
+<tr class="a" style="--i:3"><td>Тўла эҳтимоллик формуласи</td><td>Толық ықтималдық формуласы</td><td>Формула полной вероятности</td><td>Law of total probability</td></tr>
+<tr class="a" style="--i:4"><td>Байес формуласи</td><td>Байес формуласы</td><td>Формула Байеса</td><td>Bayes’ formula</td></tr>
+<tr class="a" style="--i:5"><td>Гипотезалар</td><td>Гипотезалар</td><td>Гипотезы</td><td>Hypotheses</td></tr>
+<tr class="a" style="--i:6"><td>Априори эҳтимоллик</td><td>Априорлық ықтималдық</td><td>Априорная вероятность</td><td>Prior probability</td></tr>
+<tr class="a" style="--i:7"><td>Апостериори эҳтимоллик</td><td>Апостериорлық ықтималдық</td><td>Апостериорная вероятность</td><td>Posterior probability</td></tr>
+</table>
+</section>
+
+<!-- 3 recall -->
+<section class="slide">
+<style>
+.frow{display:grid;grid-template-columns:620px 1fr;gap:48px;align-items:center;padding:32px 44px;background:var(--card);border:2px solid var(--line);border-radius:24px}
+.frow .lb{color:var(--mut)}
+.q{font-size:32px;font-weight:600;padding:28px 40px;border-radius:20px;background:var(--tint)}
+</style>
+<h2 class="t a">Такрорлаш</h2>
+<div class="col">
+<div class="frow a" style="--i:1"><p class="lb">Шартли эҳтимоллик</p><p class="f">P(A/B) = P(AB) / P(B)</p></div>
+<div class="frow a" style="--i:2"><p class="lb">Эҳтимолликларни кўпайтириш</p><p class="f">P(AB) = P(B) · P(A/B)</p></div>
+<div class="frow a" style="--i:3"><p class="lb">Биргаликда бўлмаган ҳодисаларни қўшиш</p><p class="f">P(A + B) = P(A) + P(B)</p></div>
+<p class="q frag" style="margin-top:16px">Синфга савол: P(A/B) ва P(B/A) ҳар доим тенгми?</p>
+</div>
+</section>
+
+<!-- 3b game -->
+<section class="slide" data-game style="padding:0;background:#fff">
+<iframe id="gframe" title="Ықтималдық ойыны" style="position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform:scale(1.5);transform-origin:0 0;background:#fff"></iframe>
+</section>
+
+<!-- 4 hypotheses -->
+<section class="slide">
+<style>
+.lbl{position:absolute;font-weight:800;text-align:center}
+.slide.on .stripe{animation:fadein .5s both;animation-delay:calc(var(--i) * 150ms + 300ms)}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.slide.on .ell{animation:ell .9s cubic-bezier(.3,1.3,.5,1) both 1s;transform-box:fill-box;transform-origin:center}
+@keyframes ell{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.slide.on .late{animation:fadein .5s both 1.6s}
+</style>
+<h2 class="t a">Гипотезалар тўлиқ гуруҳи</h2>
+<div class="row">
+<div class="col" style="width:760px">
+<p class="a" style="--i:1">B₁, B₂, …, Bₙ ҳодисалар:</p>
+<ul class="a" style="--i:2;margin:0;padding-left:40px">
+<li>жуфт-жуфти билан биргаликда эмас;</li>
+<li>тажрибада улардан биттаси албатта рўй беради.</li>
+</ul>
+<div class="tintp a" style="--i:3"><p class="fm">P(B₁) + P(B₂) + … + P(Bₙ) = 1</p></div>
+<p class="lead a" style="--i:4">Бундай ҳодисалар <b>гипотезалар</b> деб аталади. A ҳодиса улардан бири билан бирга рўй беради.</p>
+</div>
+<div style="position:relative;width:840px;height:560px">
+<svg width="840" height="560" viewBox="0 0 840 560" style="position:absolute;inset:0"><rect class="stripe" style="--i:0" x="2" y="2" width="280" height="556" fill="#FDFEFB"/><rect class="stripe" style="--i:1" x="282" y="2" width="278" height="556" fill="#EEF1E8"/><rect class="stripe" style="--i:2" x="560" y="2" width="278" height="556" fill="#E1E6D8"/><ellipse class="ell" cx="420" cy="330" rx="330" ry="140" fill="#A3E635" fill-opacity=".6" stroke="#15191B" stroke-width="4"/><line x1="282" y1="2" x2="282" y2="558" stroke="#15191B" stroke-width="3"/><line x1="560" y1="2" x2="560" y2="558" stroke="#15191B" stroke-width="3"/><rect x="2" y="2" width="836" height="556" rx="24" fill="none" stroke="#15191B" stroke-width="4"/></svg>
+<p class="lbl" style="left:100px;top:28px;width:80px;font-size:36px">B₁</p>
+<p class="lbl" style="left:380px;top:28px;width:80px;font-size:36px">B₂</p>
+<p class="lbl" style="left:660px;top:28px;width:80px;font-size:36px">B₃</p>
+<p class="lbl late" style="left:110px;top:308px;width:140px;font-size:30px">AB₁</p>
+<p class="lbl late" style="left:350px;top:308px;width:140px;font-size:30px">AB₂</p>
+<p class="lbl late" style="left:590px;top:308px;width:140px;font-size:30px">AB₃</p>
+<p class="lbl late" style="left:700px;top:470px;width:100px;font-size:40px">A</p>
+</div>
+</div>
+</section>
+
+<!-- 5 total -->
+<section class="slide">
+<h2 class="t a">Тўла эҳтимоллик формуласи</h2>
+<p class="lead a" style="--i:1;margin-bottom:32px">Агар A ҳодиса B₁, B₂, …, Bₙ гипотезалардан бири рўй берганда рўй берса, у ҳолда:</p>
+<div class="tintp pop" style="--i:3;padding:48px 44px"><p class="f">P(A) = P(B₁)P(A/B₁) + P(B₂)P(A/B₂) + … + P(Bₙ)P(A/Bₙ)</p></div>
+<div class="row" style="margin-top:40px;gap:32px">
+<div class="panel frag" style="width:700px"><p class="sm" style="margin-bottom:12px">Қисқача ёзуви</p><p class="fm">P(A) = Σ P(Bᵢ) · P(A/Bᵢ)</p></div>
+<div class="panel frag" style="flex:1"><p class="sm" style="margin-bottom:12px">Нега шундай?</p><p style="font-size:30px">A = AB₁ + AB₂ + … + ABₙ, қўшилувчилар биргаликда эмас: аввал қўшиш, сўнг кўпайтириш формуласи.</p></div>
+</div>
+</section>
+
+<!-- 6 example 1 -->
+<section class="slide">
+<style>
+.node{position:absolute;height:80px;font-size:26px;font-weight:700;background:var(--card);border:3px solid var(--ink);border-radius:20px;display:grid;place-items:center}
+.node.hl{background:var(--lime)}
+.pill{position:absolute;width:100px;height:48px;font-size:26px;font-weight:700;background:var(--paper);border:2px solid var(--ink);border-radius:999px;display:grid;place-items:center}
+</style>
+<h2 class="t a">1-мисол</h2>
+<div class="row" style="gap:104px">
+<div class="col" style="width:700px">
+<p class="a" style="--i:1;font-size:30px">Дўконга учта корхонадан янги товар тушди. Товарлар улуши: 1-корхонадан — 20%, 2-сидан — 30%, 3-сидан — 50%.</p>
+<p class="a" style="--i:2;font-size:30px">Юқори навли товар улуши: 1-корхонада — 10%, 2-сида — 5%, 3-сида — 20%.</p>
+<p class="a" style="--i:3;font-size:30px;font-weight:700">Тасодифий сотиб олинган товарнинг юқори навли бўлиш эҳтимоллигини топинг.</p>
+<p class="sm a" style="--i:4">Aᵢ — товар i-корхонадан; B — товар юқори навли.</p>
+</div>
+<div style="position:relative;width:860px;height:640px">
+<svg width="860" height="640" viewBox="0 0 860 640" style="position:absolute;inset:0" fill="none" stroke="#15191B" stroke-width="4"><line class="draw" style="--i:2" pathLength="1" x1="170" y1="320" x2="330" y2="100"/><line class="draw" style="--i:3" pathLength="1" x1="170" y1="320" x2="330" y2="320"/><line class="draw" style="--i:4" pathLength="1" x1="170" y1="320" x2="330" y2="540"/><line class="draw" style="--i:8" pathLength="1" x1="520" y1="100" x2="680" y2="100"/><line class="draw" style="--i:9" pathLength="1" x1="520" y1="320" x2="680" y2="320"/><line class="draw" style="--i:10" pathLength="1" x1="520" y1="540" x2="680" y2="540"/></svg>
+<p class="node pop" style="--i:1;left:0;top:280px;width:170px">Товар</p>
+<p class="node pop" style="--i:5;left:330px;top:60px;width:190px">1-корхона</p>
+<p class="node pop" style="--i:6;left:330px;top:280px;width:190px">2-корхона</p>
+<p class="node pop" style="--i:7;left:330px;top:500px;width:190px">3-корхона</p>
+<p class="node hl pop" style="--i:11;left:680px;top:60px;width:180px">юқори нав</p>
+<p class="node hl pop" style="--i:12;left:680px;top:280px;width:180px">юқори нав</p>
+<p class="node hl pop" style="--i:13;left:680px;top:500px;width:180px">юқори нав</p>
+<p class="pill pop" style="--i:5;left:200px;top:186px">0,2</p>
+<p class="pill pop" style="--i:6;left:200px;top:296px">0,3</p>
+<p class="pill pop" style="--i:7;left:200px;top:406px">0,5</p>
+<p class="pill pop" style="--i:11;left:550px;top:76px">0,1</p>
+<p class="pill pop" style="--i:12;left:550px;top:296px">0,05</p>
+<p class="pill pop" style="--i:13;left:550px;top:516px">0,2</p>
+</div>
+</div>
+</section>
+
+<!-- 7 example 1 solution -->
+<section class="slide">
+<style>
+.crow{display:grid;grid-template-columns:860px 1fr;gap:40px;align-items:center}
+.track{height:44px;background:var(--line);border-radius:12px;overflow:hidden}
+.fill{height:44px;background:var(--lime);border-radius:12px}
+.fill.pr{background:var(--prior)}
+.res{background:var(--lime);border-radius:28px;padding:36px 48px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.big{font-size:56px;font-weight:800;white-space:nowrap}
+</style>
+<h2 class="t a">1-мисол: ечим</h2>
+<p class="lead a" style="--i:1;margin-bottom:32px">P(A₁) = 0,2; P(A₂) = 0,3; P(A₃) = 0,5; P(B/A₁) = 0,1; P(B/A₂) = 0,05; P(B/A₃) = 0,2</p>
+<div class="col" style="gap:24px">
+<div class="crow frag"><p class="fm">0,2 · 0,1 = 0,02</p><div class="track"><div class="fill grow" style="--w:20%"></div></div></div>
+<div class="crow frag"><p class="fm">0,3 · 0,05 = 0,015</p><div class="track"><div class="fill grow" style="--w:15%"></div></div></div>
+<div class="crow frag"><p class="fm">0,5 · 0,2 = 0,1</p><div class="track"><div class="fill grow" style="--w:100%"></div></div></div>
+<div class="res frag" style="margin-top:16px"><p class="big">P(B) = 0,02 + 0,015 + 0,1 = <span data-count="0.135" data-dec="3">0,135</span></p><p style="font-size:26px;font-weight:700">Жавоб: 0,135</p></div>
+</div>
+</section>
+
+<!-- 8 bayes -->
+<section class="slide">
+<style>
+.frac{display:flex;flex-direction:column;align-items:center;gap:10px}
+.frac hr{width:100%;border:0;border-top:5px solid var(--ink);margin:0}
+.slide.on .frac hr{animation:line .6s ease both 1.1s;transform-origin:left}
+@keyframes line{from{transform:scaleX(0)}to{transform:none}}
+</style>
+<h2 class="t a">Байес формуласи</h2>
+<div class="row" style="align-items:center">
+<div class="col" style="width:760px">
+<p class="lead a" style="--i:1">Кўпайтириш формуласини икки хил ёзамиз:</p>
+<p class="fm a" style="--i:2">P(ABᵢ) = P(Bᵢ) · P(A/Bᵢ)</p>
+<p class="fm a" style="--i:3">P(ABᵢ) = P(A) · P(Bᵢ/A)</p>
+<p class="lead a" style="--i:4">Ўнг томонларини тенглаштириб, P(Bᵢ/A) ни топамиз.</p>
+<p class="sm a" style="--i:5">P(A) — тўла эҳтимоллик формуласидан; i = 1, 2, …, n.</p>
+</div>
+<div class="tintp pop" style="--i:6;width:840px;display:flex;align-items:center;justify-content:center;gap:24px;padding:72px 40px">
+<p style="font-size:48px;font-weight:800;white-space:nowrap">P(Bᵢ/A) =</p>
+<div class="frac"><p style="font-size:48px;font-weight:800;white-space:nowrap">P(Bᵢ) · P(A/Bᵢ)</p><hr><p style="font-size:48px;font-weight:800">P(A)</p></div>
+</div>
+</div>
+</section>
+
+<!-- 9 prior / posterior -->
+<section class="slide limebg">
+<style>
+.cards2{display:grid;grid-template-columns:1fr 140px 1fr;gap:24px;align-items:center}
+.wc{background:var(--card);border-radius:28px;padding:40px 44px;display:flex;flex-direction:column;gap:16px}
+.wc .k{font-size:28px;font-weight:600;color:var(--mut)}
+.slide.on .arr{animation:arr 1.4s ease-in-out both .7s}
+@keyframes arr{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(10px)}100%{opacity:1;transform:none}}
+</style>
+<h2 class="t a">Тажриба натижаси гипотезалар эҳтимолини ўзгартиради</h2>
+<div class="cards2">
+<div class="wc a" style="--i:1"><p class="k">Тажрибадан олдин</p><p class="f" style="font-size:56px">P(Bᵢ)</p><p style="font-size:30px"><b>Априори</b> эҳтимоллик</p></div>
+<svg class="arr" width="140" height="80" viewBox="0 0 140 80"><path d="M6 40H110M84 12l30 28-30 28" fill="none" stroke="#15191B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="wc a" style="--i:4"><p class="k">A рўй бергандан кейин</p><p class="f" style="font-size:56px">P(Bᵢ/A)</p><p style="font-size:30px"><b>Апостериори</b> эҳтимоллик</p></div>
+</div>
+<p class="frag" style="font-size:32px;margin-top:48px;font-weight:600">Шунинг учун Байес формуласи <b>гипотезалар формуласи</b> ҳам дейилади: у тажрибадан кейин гипотезаларни қайта баҳолайди.</p>
+</section>
+
+<!-- 10 example 2 -->
+<section class="slide">
+<style>
+.card3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.sh{display:flex;flex-direction:column;align-items:center;gap:16px;padding:36px 32px;background:var(--card);border:2px solid var(--line);border-radius:28px}
+.sh h3{font-size:36px;font-weight:800}
+.sh .v{color:var(--mut)}
+.slide.on .tg{animation:spin 1s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i) * 150ms + 500ms);transform-origin:center}
+@keyframes spin{from{opacity:0;transform:rotate(-180deg) scale(.4)}to{opacity:1;transform:none}}
+</style>
+<h2 class="t a">2-мисол</h2>
+<p class="a" style="--i:1;margin-bottom:40px">Учта мерганнинг нишонга икки марта ўқ отиш имконияти бор. Бир отишда нишонга тегизиш эҳтимоли қуйидагича. <b>Нишонга ўқ тегмагани маълум бўлса, ўқларни биринчи мерган отган бўлиш эҳтимоллигини топинг.</b></p>
+<div class="card3">
+<div class="sh a" style="--i:2"><svg class="tg" style="--i:0" width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#15191B"/><circle cx="85" cy="85" r="62" fill="#FDFEFB"/><circle cx="85" cy="85" r="44" fill="#15191B"/><circle cx="85" cy="85" r="26" fill="#FDFEFB"/><circle cx="85" cy="85" r="11" fill="#A3E635"/></svg><h3>1-мерган</h3><p class="v">тегизиш: 0,3</p></div>
+<div class="sh a" style="--i:3"><svg class="tg" style="--i:1" width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#15191B"/><circle cx="85" cy="85" r="62" fill="#FDFEFB"/><circle cx="85" cy="85" r="44" fill="#15191B"/><circle cx="85" cy="85" r="26" fill="#FDFEFB"/><circle cx="85" cy="85" r="11" fill="#A3E635"/></svg><h3>2-мерган</h3><p class="v">тегизиш: 0,5</p></div>
+<div class="sh a" style="--i:4"><svg class="tg" style="--i:2" width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#15191B"/><circle cx="85" cy="85" r="62" fill="#FDFEFB"/><circle cx="85" cy="85" r="44" fill="#15191B"/><circle cx="85" cy="85" r="26" fill="#FDFEFB"/><circle cx="85" cy="85" r="11" fill="#A3E635"/></svg><h3>3-мерган</h3><p class="v">тегизиш: 0,8</p></div>
+</div>
+</section>
+
+<!-- 11 example 2 solution -->
+<section class="slide">
+<style>
+.t2{width:100%;border-collapse:collapse;font-size:30px}
+.t2 th{text-align:left;color:var(--mut);font-size:26px;padding:10px 14px;border-bottom:3px solid var(--ink)}
+.t2 td{padding:12px 14px;border-bottom:2px solid var(--line)}
+.t2 .r{text-align:right;font-weight:700}
+</style>
+<h2 class="t a">2-мисол: ечим</h2>
+<div class="row">
+<div class="col" style="width:820px">
+<p class="a" style="--i:1;font-size:30px">A₁, A₂, A₃ — ўқларни 1-, 2-, 3-мерган отди: P(Aᵢ) = ⅓.</p>
+<p class="a" style="--i:2;font-size:30px">B — икки ўқ ҳам нишонга тегмади.</p>
+<table class="t2 a" style="--i:3">
+<tr><th>Гипотеза</th><th>Тегмаслик</th><th class="r">P(B/Aᵢ)</th></tr>
+<tr><td>A₁: 1-мерган</td><td>0,7 · 0,7</td><td class="r">0,49</td></tr>
+<tr><td>A₂: 2-мерган</td><td>0,5 · 0,5</td><td class="r">0,25</td></tr>
+<tr><td>A₃: 3-мерган</td><td>0,2 · 0,2</td><td class="r">0,04</td></tr>
+</table>
+</div>
+<div class="tintp frag" style="width:780px;display:flex;flex-direction:column;align-items:center;gap:28px">
+<p style="font-size:40px;font-weight:800;align-self:flex-start">P(A₁/B) =</p>
+<div class="frac"><p style="font-size:34px;font-weight:700;white-space:nowrap">⅓ · 0,49</p><hr><p style="font-size:34px;font-weight:700;white-space:nowrap">⅓ · 0,49 + ⅓ · 0,25 + ⅓ · 0,04</p></div>
+<p class="frag" style="font-size:48px;font-weight:800;white-space:nowrap;background:var(--lime);border-radius:20px;padding:12px 32px">= 0,49 / 0,78 ≈ <span data-count="0.628" data-dec="3">0,628</span></p>
+</div>
+</div>
+</section>
+
+<!-- 12 change -->
+<section class="slide">
+<style>
+.blk{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:center}
+.blk h3{font-size:36px;font-weight:800}
+.bl{display:grid;grid-template-columns:130px 1fr 150px;gap:24px;align-items:center}
+.bl .k{font-size:26px;color:var(--mut)}
+.bl .n{font-size:32px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<h2 class="t a">Ўқ тегмагани маълум бўлгач, 1-мерган эҳтимоли 0,333 дан 0,628 гача ошди</h2>
+<div class="col" style="gap:36px">
+<div class="blk a" style="--i:1"><h3>1-мерган</h3><div class="col" style="gap:12px"><div class="bl"><p class="k">олдин</p><div class="track"><div class="fill pr grow" style="--w:33.3%;--i:1"></div></div><p class="n">0,333</p></div><div class="bl"><p class="k">кейин</p><div class="track"><div class="fill grow" style="--w:62.8%;--i:5"></div></div><p class="n" data-count="0.628" data-dec="3">0,628</p></div></div></div>
+<div class="blk a" style="--i:2"><h3>2-мерган</h3><div class="col" style="gap:12px"><div class="bl"><p class="k">олдин</p><div class="track"><div class="fill pr grow" style="--w:33.3%;--i:2"></div></div><p class="n">0,333</p></div><div class="bl"><p class="k">кейин</p><div class="track"><div class="fill grow" style="--w:32.1%;--i:6"></div></div><p class="n" data-count="0.321" data-dec="3">0,321</p></div></div></div>
+<div class="blk a" style="--i:3"><h3>3-мерган</h3><div class="col" style="gap:12px"><div class="bl"><p class="k">олдин</p><div class="track"><div class="fill pr grow" style="--w:33.3%;--i:3"></div></div><p class="n">0,333</p></div><div class="bl"><p class="k">кейин</p><div class="track"><div class="fill grow" style="--w:5.1%;--i:7"></div></div><p class="n" data-count="0.051" data-dec="3">0,051</p></div></div></div>
+</div>
+<p class="sm a" style="--i:5;margin-top:36px">Олдин — априори P(Aᵢ); кейин — апостериори P(Aᵢ/B). Кейинги эҳтимоллар йиғиндиси: 0,628 + 0,321 + 0,051 = 1.</p>
+</section>
+
+<!-- 13 practice -->
+<section class="slide">
+<style>
+.prob{display:grid;grid-template-columns:72px 1fr;gap:28px;align-items:flex-start;padding:28px 36px;background:var(--card);border:2px solid var(--line);border-radius:24px}
+.num{font-size:36px;font-weight:800;background:var(--lime);border-radius:16px;text-align:center;padding:6px 0}
+.prob p.tx{font-size:30px}
+</style>
+<h2 class="t a">Мустақил иш</h2>
+<div class="col" style="gap:24px">
+<div class="prob a" style="--i:1"><p class="num">1</p><p class="tx">Икки станок детал ишлаб чиқаради: биринчиси барча деталларнинг 60% ини, иккинчиси 40% ини. Яроқсиз деталлар улуши: биринчи станокда 3%, иккинчисида 5%. Тасодифан олинган деталнинг яроқсиз бўлиш эҳтимолини топинг.</p></div>
+<div class="prob a" style="--i:2"><p class="num">2</p><p class="tx">1-масаладаги олинган детал яроқсиз чиқди. Уни биринчи станок ишлаб чиқарган бўлиш эҳтимоли қандай?</p></div>
+<div class="prob a" style="--i:3"><p class="num">3</p><p class="tx">Биринчи қутида 3 та оқ ва 2 та қора, иккинчисида 1 та оқ ва 4 та қора шар бор. Тасодифан қути танланиб, ундан битта шар олинди. Оқ шар чиқиш эҳтимолини топинг.</p></div>
+</div>
+</section>
+
+<!-- 14 answers -->
+<section class="slide">
+<style>
+.ans{display:grid;grid-template-columns:72px 1fr;gap:28px;align-items:center;padding:28px 36px;background:var(--card);border:2px solid var(--line);border-radius:24px}
+</style>
+<h2 class="t a">Жавоблар</h2>
+<div class="col" style="gap:24px">
+<div class="ans frag"><p class="num">1</p><p class="fm">P(A) = 0,6 · 0,03 + 0,4 · 0,05 = 0,018 + 0,02 = 0,038</p></div>
+<div class="ans frag"><p class="num">2</p><p class="fm">P(B₁/A) = 0,018 / 0,038 ≈ 0,474</p></div>
+<div class="ans frag"><p class="num">3</p><p class="fm">P(A) = 0,5 · 3/5 + 0,5 · 1/5 = 0,3 + 0,1 = 0,4</p></div>
+</div>
+<p class="sm a" style="--i:1;margin-top:36px">2-масалада: B₁ — детални биринчи станок ишлаб чиқарган, A — детал яроқсиз.</p>
+</section>
+
+<!-- 15 final -->
+<section class="slide dark">
+<style>
+.hw{background:var(--lime);color:var(--ink);border-radius:28px;padding:40px 48px;flex:1}
+.hw h3{font-size:40px;font-weight:800;margin-bottom:16px}
+</style>
+<h2 class="t a">Саволлар ва уй вазифаси</h2>
+<div class="row" style="align-items:stretch">
+<ol style="width:860px;margin:0;padding-left:44px;display:flex;flex-direction:column;gap:20px">
+<li class="a" style="--i:1">Тўла эҳтимоллик формуласи қандай ҳолларда қўлланилади?</li>
+<li class="a" style="--i:2">Байес формуласи қандай ҳолларда қўлланилади?</li>
+<li class="a" style="--i:3">Байес формуласини ёзинг. Нима учун у гипотезалар формуласи дейилади?</li>
+</ol>
+<div class="hw pop" style="--i:5">
+<h3>Уй вазифаси</h3>
+<ul style="font-size:30px;margin:0;padding-left:36px;display:flex;flex-direction:column;gap:12px">
+<li>28-§ ни ўқинг, 1–3 саволларга ёзма жавоб беринг.</li>
+<li>Икки гипотезали ўз масалангизни тузиб, уни тўла эҳтимоллик ва Байес формулалари билан ечинг.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<div id="wb" hidden></div>
+<canvas id="ink" width="1920" height="1080"></canvas>
+</div>
+
+<div id="ui">
+<button id="prev" aria-label="Олдинги"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button id="next" aria-label="Кейинги"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<span id="cnt">1 / 16</span>
+<div id="bar"><i></i></div>
+<span id="mini" hidden></span>
+<button id="fs" aria-label="Тўлиқ экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="tpb" aria-label="Ўқитувчи панели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+</div>
+
+<aside id="tp" aria-label="Ўқитувчи панели">
+<div class="tph"><span>Ўқитувчи панели</span><button id="tpx" aria-label="Панелни ёпиш"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav class="tabs">
+<button class="tb" data-tab="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Таймер</button>
+<button class="tb" data-tab="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Журнал</button>
+<button class="tb" data-tab="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Танлаш</button>
+<button class="tb" data-tab="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="10" r="3"/><circle cx="16" cy="10" r="3"/><path d="M3 20c.8-2.5 2.7-4 5-4s4.2 1.5 5 4M11 20c.8-2.5 2.7-4 5-4s4.2 1.5 5 4"/></svg>Гуруҳлар</button>
+<button class="tb" data-tab="noise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 10v4M10 7v10M14 5v14M18 9v6"/></svg>Шовқин</button>
+<button class="tb" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/></svg>Доска</button>
+</nav>
+
+<section class="pane" id="p-timer">
+<div class="seg2" id="tmode"><button data-m="down">Таймер</button><button data-m="up">Секундомер</button></div>
+<div class="tdisp" id="tdisp">05:00</div>
+<div class="tbarw" id="tbarw"><i id="tbar"></i></div>
+<p id="tend" class="tend" hidden>Вақт тугади!</p>
+<div id="tdown" class="pane-in">
+<div class="g4"><button class="btn2" data-min="1">1 дақ</button><button class="btn2" data-min="3">3 дақ</button><button class="btn2" data-min="5">5 дақ</button><button class="btn2" data-min="10">10 дақ</button></div>
+<div class="rowi"><input id="tmin" type="number" min="0.5" max="180" step="0.5" value="5" aria-label="Дақиқа"><span>дақиқа</span><button class="btn2" id="tsetb">Ўрнатиш</button></div>
+</div>
+<div class="g2"><button class="btn" id="tgo">Бошлаш</button><button class="btn2" id="trs">Қайта</button></div>
+<button class="btn2 w" id="t30">+30 сония</button>
+</section>
+
+<section class="pane" id="p-journal" hidden>
+<div class="rowi"><select id="cls" aria-label="Синф"></select><button class="btn2 sq" id="addcls" aria-label="Янги синф">+</button></div>
+<div class="rowi" id="newclsrow" hidden><input id="newcls" placeholder="Синф номи, масалан 10-Б"><button class="btn2" id="newclsok">Қўшиш</button></div>
+<div class="rowi"><input id="sname" placeholder="Ўқувчи исми" autocomplete="off"><button class="btn" id="sadd">Қўшиш</button></div>
+<details><summary>Рўйхатни бирданига қўйиш</summary><textarea id="sbulk" placeholder="Ҳар бир исм янги қаторда"></textarea><button class="btn2 w" id="sbulkok">Рўйхатни қўшиш</button></details>
+<div class="g2"><button class="btn2" id="allhere">Ҳамма келди</button><button class="btn2" id="plusall">Ҳаммага +1</button></div>
+<p class="muted" id="scount"></p>
+<ul class="slist" id="slist"></ul>
+<div class="g2"><button class="btn2" id="pzero">Балларни тозалаш</button><button class="btn2" id="sclear">Рўйхатни тозалаш</button></div>
+<button class="btn2 w" id="delcls">Синфни ўчириш</button>
+</section>
+
+<section class="pane" id="p-pick" hidden>
+<div class="pbox"><p class="pname" id="pname">?</p></div>
+<button class="btn w" id="pgo">Тасодифий танлаш</button>
+<button class="btn2 w" id="ppt" hidden>+1 балл</button>
+<label class="ck"><input type="checkbox" id="norep"> Такрорланмасин</label>
+<p class="muted" id="pinfo"></p>
+<button class="btn2 w" id="preset">Қайтадан бошлаш</button>
+</section>
+
+<section class="pane" id="p-groups" hidden>
+<p class="muted">Гуруҳлар сони</p>
+<div class="seg" id="ngs"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+<button class="btn w" id="gsplit">Гуруҳларга бўлиш</button>
+<div class="glist" id="glist"></div>
+<button class="btn2 w" id="gzero">Балларни нолга тушириш</button>
+</section>
+
+<section class="pane" id="p-noise" hidden>
+<button class="btn w" id="ngo">Шовқин ўлчагични ёқиш</button>
+<div class="nbox"><div id="mon"></div><p class="nlab" id="nlab">Ўчиқ</p></div>
+<div class="nbar"><i id="nlvl"></i><b id="nmark"></b></div>
+<p class="muted" id="nstat">Микрофонга рухсат беринг — шовқин ўлчагич синфни ўзи тинглайди. Ёқилгандан кейин 3 сония жим туринг.</p>
+<label class="rowi nr"><span>Чегара</span><input type="range" id="nthr" min="30" max="90" step="1"><b id="nthrv">60</b></label>
+<p class="nsil">Жимлик вақти <b id="nsil">00:00</b></p>
+<div class="g2"><button class="btn2" id="ncal">Қайта созлаш</button><button class="btn2" id="nsilr">Жимликни нолга</button></div>
+</section>
+
+<section class="pane" id="p-board" hidden>
+<div class="seg2" id="btool"><button data-t="pen">Қалам</button><button data-t="eraser">Ўчирғич</button></div>
+<button class="btn w" id="pentg">Ёзишни ёқиш</button>
+<p class="muted">Ранг</p>
+<div class="sw" id="pcol"><button style="--c:#EF4B3C" data-c="#EF4B3C" aria-label="Қизил"></button><button style="--c:#2F6FEB" data-c="#2F6FEB" aria-label="Кўк"></button><button style="--c:#15191B" data-c="#15191B" aria-label="Қора"></button><button style="--c:#A3E635" data-c="#A3E635" aria-label="Яшил"></button></div>
+<p class="muted">Қалинлик</p>
+<div class="seg" id="psz"><button data-w="4">Ингичка</button><button data-w="8">Ўрта</button><button data-w="16">Қалин</button></div>
+<div class="g2"><button class="btn2" id="pundo">Орқага</button><button class="btn2" id="pclr">Тозалаш</button></div>
+<button class="btn2 w" id="wbtg">Оқ доска</button>
+<button class="btn2 w" id="darkb">Экранни қоронғилатиш</button>
+<p class="muted">Ёзиш ёқилганда слайдлар клик билан алмашмайди — стрелкалардан фойдаланинг. Ҳар бир слайддаги ва оқ доскадаги чизиқлар сақланиб қолади.</p>
+<p class="muted">Тугмалар: P — ёзиш, W — оқ доска, B — қоронғи экран, T — панел, F — тўлиқ экран.</p>
+</section>
+</aside>
+<div id="dark" hidden><span>Қайтиш учун босинг</span></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),tp=$('#tp');
+const slides=[...document.querySelectorAll('.slide')];const N=slides.length;let cur=0;
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GAME="<!DOCTYPE html>\n<html lang=\"kk\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Ықтималдық ойыны<\/title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\">\n<style>\n/* VOICE everyday classroom game, two teams, projected on a board\n   IDEA a probability lab table: dice, coins, a box of balls, drawn on each card\n   PICTURE large flat illustration per question that lights up the answer on reveal\n   COLOUR white / night ground, ink, lime for correct and team 1, orange for team 2, coral for wrong\n   TYPE Inter 800 titles, Inter 500 body\n   LAYOUT laptop: illustration left, question and four big options right; phone: stacked */\n:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1210);--ink:light-dark(#121612,#eef2ea);--mut:light-dark(#5b6359,#9aa396);--soft:light-dark(#f3f6ef,#171c17);--card:light-dark(#ffffff,#1d231d);--line:light-dark(#d8ded2,#2d352d);--lime:#a3e635;--org:#ff8a3d;--bad:#ef4b3c;--coin:#f2c94c;--onc:#121612}\n:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}\n*{box-sizing:border-box;min-width:0}\nhtml,body{height:100%}\nbody{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}\nbutton,input{font:inherit;color:inherit}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n<\/style>\n<\/head>\n<body>\n<style>\n.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:18px max(4vw,16px) 12px}\n.top h1{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;flex:1 1 auto}\n.dots{display:flex;gap:6px;flex-wrap:wrap}\n.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}\n.dot.cur{border-color:var(--ink);color:var(--ink)}\n.dot.ok{background:var(--lime);border-color:var(--lime);color:var(--onc)}\n.dot.no{background:var(--bad);border-color:var(--bad);color:#fff}\n.teams{display:flex;gap:10px;flex-wrap:wrap}\n.team{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:14px;background:var(--soft);border:2px solid transparent}\n.team.on{border-color:var(--tc)}\n.team i{width:12px;height:12px;border-radius:50%;background:var(--tc);flex:none}\n.team input{width:7.5em;border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0}\n.team input:focus{outline:2px solid var(--tc);outline-offset:2px;border-radius:4px}\n.team b{font-size:26px;font-weight:800;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}\n<\/style>\n<header class=\"top\">\n  <h1>Ықтималдық ойыны<\/h1>\n  <div class=\"dots\" id=\"dots\"><\/div>\n  <div class=\"teams\">\n    <label class=\"team\" id=\"tm0\" style=\"--tc:var(--lime)\"><i><\/i><input id=\"n0\" value=\"1-топ\" aria-label=\"1-топтың аты\"><b id=\"s0\">0<\/b><\/label>\n    <label class=\"team\" id=\"tm1\" style=\"--tc:var(--org)\"><i><\/i><input id=\"n1\" value=\"2-топ\" aria-label=\"2-топтың аты\"><b id=\"s1\">0<\/b><\/label>\n  <\/div>\n<\/header>\n\n<style>\n.wrap{padding:0 max(4vw,16px) 24px}\n.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,2.5vw,32px);background:var(--soft);border-radius:24px;padding:clamp(16px,2.5vw,32px);max-width:1240px;margin:0 auto}\n.pic{background:var(--card);border-radius:18px;border:1px solid var(--line);display:grid;place-items:center;padding:12px;align-self:stretch}\n.pic svg{width:100%;height:auto;max-height:460px;display:block}\n.pic text{font-family:Inter,system-ui,sans-serif}\n.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}\n.num{font-weight:700;color:var(--mut)}\n.turn{padding:6px 14px;border-radius:999px;background:var(--tc);color:var(--onc);font-weight:700;font-size:15px}\n.timer{margin-left:auto;display:flex;align-items:center;gap:10px}\n.ring{position:relative;width:52px;height:52px}\n.ring svg{width:52px;height:52px;transform:rotate(-90deg)}\n.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}\n.tog{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);cursor:pointer}\n.tog input{width:18px;height:18px;accent-color:var(--lime)}\n.q{font-size:clamp(20px,2.3vw,28px);font-weight:700;line-height:1.25;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}\n.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n.opt{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:clamp(17px,1.7vw,21px);font-weight:600;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}\n.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-2px)}\n.opt:focus-visible{outline:3px solid var(--lime);outline-offset:2px}\n.opt em{font-style:normal;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);font-weight:800}\n.opt:disabled{cursor:default}\n.opt.ok{background:var(--lime);border-color:var(--lime);color:var(--onc)}\n.opt.ok em{background:rgba(255,255,255,.55)}\n.opt.no{background:var(--bad);border-color:var(--bad);color:#fff}\n.opt.no em{background:rgba(255,255,255,.25)}\n.opt.dim{opacity:.45}\n.fb{margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:none;gap:14px;align-items:center;flex-wrap:wrap}\n.fb.show{display:flex}\n.fb .msg{flex:1 1 260px}\n.fb strong{display:block;font-size:20px;font-weight:800;margin-bottom:2px}\n.fb p{margin:0;color:var(--mut);font-size:16px}\n.go{min-height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}\n.go:focus-visible{outline:3px solid var(--lime);outline-offset:2px}\n.go svg{width:20px;height:20px}\n.end{grid-column:1/-1;display:none;text-align:center;padding:24px 0}\n.end h2{font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:8px 0 6px}\n.end p{color:var(--mut);margin:0 0 24px;font-size:18px}\n.bars{max-width:560px;margin:0 auto 28px;display:grid;gap:14px;text-align:left}\n.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;align-items:center;gap:12px;font-weight:700;font-size:18px}\n.bar div{height:28px;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--line)}\n.bar div span{display:block;height:100%;background:var(--tc);transition:width .6s}\n.bar b{text-align:right;font-variant-numeric:tabular-nums;font-size:24px}\n.trophy{width:96px;height:96px}\n.stage.over .pic,.stage.over .side{display:none}\n.stage.over .end{display:block}\n.note{max-width:1240px;margin:10px auto 0;color:var(--mut);font-size:14px}\n@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.pic svg{max-height:260px}}\n@media(max-width:600px){.teams{flex:1 1 100%}.team{flex:1 1 0}.team input{width:100%}}\n@media(max-width:460px){.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:56px}.timer{margin-left:0}.bar{grid-template-columns:6em minmax(0,1fr) 2.5em}}\n<\/style>\n<main class=\"wrap\">\n  <section class=\"stage\" id=\"stage\">\n    <div class=\"pic\" id=\"pic\" aria-hidden=\"true\"><\/div>\n    <div class=\"side\">\n      <div class=\"meta\">\n        <span class=\"num\" id=\"num\">Сұрақ 1 / 10<\/span>\n        <span class=\"turn\" id=\"turn\">Кезек: 1-топ<\/span>\n        <div class=\"timer\">\n          <label class=\"tog\"><input type=\"checkbox\" id=\"tg\" checked>Таймер<\/label>\n          <div class=\"ring\" id=\"ring\"><svg viewBox=\"0 0 52 52\"><circle cx=\"26\" cy=\"26\" r=\"22\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"5\"/><circle id=\"arc\" cx=\"26\" cy=\"26\" r=\"22\" fill=\"none\" stroke=\"var(--lime)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"138.2\" stroke-dashoffset=\"0\"/><\/svg><span id=\"sec\">30<\/span><\/div>\n        <\/div>\n      <\/div>\n      <p class=\"q\" id=\"q\"><\/p>\n      <div class=\"opts\" id=\"opts\"><\/div>\n      <div class=\"fb\" id=\"fb\">\n        <div class=\"msg\"><strong id=\"fbt\"><\/strong><p id=\"fbp\"><\/p><\/div>\n        <button class=\"go\" id=\"next\">Келесі сұрақ <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/><\/svg><\/button>\n      <\/div>\n    <\/div>\n    <div class=\"end\" id=\"end\">\n      <svg class=\"trophy\" viewBox=\"0 0 96 96\"><rect x=\"16\" y=\"16\" width=\"64\" height=\"64\" rx=\"14\" fill=\"var(--lime)\"/><circle cx=\"34\" cy=\"34\" r=\"6\" fill=\"var(--onc)\"/><circle cx=\"62\" cy=\"34\" r=\"6\" fill=\"var(--onc)\"/><circle cx=\"48\" cy=\"48\" r=\"6\" fill=\"var(--onc)\"/><circle cx=\"34\" cy=\"62\" r=\"6\" fill=\"var(--onc)\"/><circle cx=\"62\" cy=\"62\" r=\"6\" fill=\"var(--onc)\"/><\/svg>\n      <h2 id=\"win\"><\/h2>\n      <p id=\"winp\"><\/p>\n      <div class=\"bars\" id=\"bars\"><\/div>\n      <button class=\"go\" id=\"again\">Қайта бастау<\/button>\n    <\/div>\n  <\/section>\n  <p class=\"note\">Әр топ өз сұрағына кезекпен жауап береді: тақ сұрақтар — 1-топқа, жұп сұрақтар — 2-топқа. Пернетақта: 1–4 жауап таңдау, Enter — келесі. Топ атын басып өзгертуге болады.<\/p>\n<\/main>\n\n<script>\n{\nconst L='ABCD';\nconst pip={1:[[.5,.5]],2:[[.27,.27],[.73,.73]],3:[[.27,.27],[.5,.5],[.73,.73]],4:[[.27,.27],[.73,.27],[.27,.73],[.73,.73]],5:[[.27,.27],[.73,.27],[.5,.5],[.27,.73],[.73,.73]],6:[[.27,.22],[.73,.22],[.27,.5],[.73,.5],[.27,.78],[.73,.78]]};\nconst die=(x,y,s,n,hl)=>`<rect x=\"${x+5}\" y=\"${y+7}\" width=\"${s}\" height=\"${s}\" rx=\"${s*.2}\" fill=\"var(--line)\"/><rect x=\"${x}\" y=\"${y}\" width=\"${s}\" height=\"${s}\" rx=\"${s*.2}\" fill=\"${hl?'var(--lime)':'var(--card)'}\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+pip[n].map(([a,b])=>`<circle cx=\"${x+a*s}\" cy=\"${y+b*s}\" r=\"${s*.085}\" fill=\"${hl?'var(--onc)':'var(--ink)'}\"/>`).join('');\nconst six=f=>[1,2,3,4,5,6].map((n,k)=>die(28+(k%3)*90,22+Math.floor(k/3)*100,70,n,f(n))).join('');\nconst T=(x,y,t,sz=16,w=700,c='var(--ink)',a='middle')=>`<text x=\"${x}\" y=\"${y}\" font-size=\"${sz}\" font-weight=\"${w}\" fill=\"${c}\" text-anchor=\"${a}\">${t}<\/text>`;\nconst coin=(x,y,t)=>`<ellipse cx=\"${x+4}\" cy=\"${y+8}\" rx=\"46\" ry=\"46\" fill=\"var(--line)\"/><circle cx=\"${x}\" cy=\"${y}\" r=\"46\" fill=\"var(--coin)\" stroke=\"var(--ink)\" stroke-width=\"3\"/><circle cx=\"${x}\" cy=\"${y}\" r=\"34\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"2\" stroke-dasharray=\"4 5\"/>`+T(x,y+11,t,32,800,'var(--onc)');\nconst venn=(a,b,r,rev,id)=>`<defs><clipPath id=\"${id}\"><circle cx=\"${a}\" cy=\"112\" r=\"${r}\"/><\/clipPath><\/defs><circle cx=\"${a}\" cy=\"112\" r=\"${r}\" fill=\"${rev&&id=='c7'?'var(--lime)':'none'}\" fill-opacity=\".55\" stroke=\"var(--ink)\" stroke-width=\"3\"/><circle cx=\"${b}\" cy=\"112\" r=\"${r}\" fill=\"${rev&&id=='c7'?'var(--lime)':'none'}\" fill-opacity=\".55\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`;\nconst Q=[\n {q:'Ойын сүйегін бір рет лақтырғанда жұп сан түсу ықтималдығы қандай?',o:['1/6','1/3','1/2','2/3'],a:2,s:'Жұп сандар: 2, 4, 6. P = 3/6 = 1/2.',p:r=>six(n=>r&&n%2==0)},\n {q:'Қандай оқиғаның ықтималдығы 1-ге тең?',o:['кездейсоқ оқиға','ақиқат оқиға','мүмкін емес оқиға','үйлесімсіз оқиға'],a:1,s:'Ақиқат оқиға әрқашан орындалады, сондықтан оның ықтималдығы 1-ге тең.',p:r=>`<line x1=\"30\" y1=\"130\" x2=\"270\" y2=\"130\" stroke=\"var(--ink)\" stroke-width=\"4\" stroke-linecap=\"round\"/>`+[[30,'0'],[150,'0,5'],[270,'1']].map(([x,t])=>`<line x1=\"${x}\" y1=\"118\" x2=\"${x}\" y2=\"142\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+T(x,170,t,18)).join('')+(r?`<circle cx=\"270\" cy=\"130\" r=\"14\" fill=\"var(--lime)\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+T(30,100,'мүмкін емес',13,600,'var(--mut)','start')+T(150,100,'кездейсоқ',13,600,'var(--mut)')+T(270,100,'ақиқат',15,800,'var(--ink)','end'):T(150,80,'P = ?',30,800))},\n {q:'Қорапта 4 ақ және 6 қара шар бар. Кездейсоқ бір шар алынды. Оның ақ болу ықтималдығы:',o:['0,4','0,6','2/3','0,25'],a:0,s:'Барлық шар 10, ақ шар 4. P = 4/10 = 0,4.',p:r=>`<path d=\"M40 64 L48 200 H252 L260 64\" fill=\"var(--soft)\" stroke=\"var(--ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/>`+Array.from({length:10},(_,k)=>{const x=78+(k%5)*36,y=k<5?118:162,w=k<4;return `<circle cx=\"${x}\" cy=\"${y}\" r=\"15\" fill=\"${w?'var(--card)':'var(--ink)'}\" stroke=\"${w&&r?'var(--lime)':'var(--ink)'}\" stroke-width=\"${w&&r?6:3}\"/>`}).join('')+(r?T(150,44,'4 / 10 = 0,4',22,800):T(150,44,'ақ ?',22,800))},\n {q:'Кез келген оқиғаның ықтималдығы қандай аралықта жатады?',o:['[0; 1]','(0; 1)','[−1; 1]','[0; 100]'],a:0,s:'Ықтималдық теріс те, 1-ден үлкен де бола алмайды: 0 ≤ P(A) ≤ 1.',p:r=>`<line x1=\"20\" y1=\"130\" x2=\"280\" y2=\"130\" stroke=\"var(--ink)\" stroke-width=\"3\"/><path d=\"M272 122 L284 130 L272 138\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+[[40,'−1'],[120,'0'],[200,'1'],[260,'2']].map(([x,t])=>`<line x1=\"${x}\" y1=\"120\" x2=\"${x}\" y2=\"140\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+T(x,168,t,18)).join('')+(r?`<line x1=\"120\" y1=\"130\" x2=\"200\" y2=\"130\" stroke=\"var(--lime)\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"120\" cy=\"130\" r=\"9\" fill=\"var(--ink)\"/><circle cx=\"200\" cy=\"130\" r=\"9\" fill=\"var(--ink)\"/>`+T(160,92,'0 ≤ P ≤ 1',24,800):T(150,84,'P(A) ∈ ?',28,800))},\n {q:'Екі тиын лақтырылды. Екеуінде де елтаңба түсу ықтималдығы:',o:['1/2','1/3','1/4','3/4'],a:2,s:'Мүмкін нәтижелер: ЕЕ, ЕЦ, ЦЕ, ЦЦ. Қолайлысы біреу ғана: P = 1/4.',p:r=>r?['ЕЕ','ЕЦ','ЦЕ','ЦЦ'].map((t,k)=>{const x=36+(k%2)*120,y=24+Math.floor(k/2)*92;return `<rect x=\"${x}\" y=\"${y}\" width=\"108\" height=\"78\" rx=\"14\" fill=\"${k?'var(--card)':'var(--lime)'}\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+T(x+54,y+50,t,30,800,k?'var(--ink)':'var(--onc)')}).join(''):coin(95,108,'?')+coin(205,108,'?')},\n {q:'P(A) = 0,35 болса, қарама-қарсы оқиғаның ықтималдығы P(Ā) неге тең?',o:['0,35','0,65','0,5','1,35'],a:1,s:'P(Ā) = 1 − P(A) = 1 − 0,35 = 0,65.',p:r=>`<rect x=\"30\" y=\"90\" width=\"84\" height=\"60\" rx=\"10\" fill=\"var(--org)\" stroke=\"var(--ink)\" stroke-width=\"3\"/><rect x=\"114\" y=\"90\" width=\"156\" height=\"60\" rx=\"10\" fill=\"${r?'var(--lime)':'var(--card)'}\" stroke=\"var(--ink)\" stroke-width=\"3\" ${r?'':'stroke-dasharray=\"8 6\"'}/>`+T(72,128,'A',22,800,'var(--onc)')+T(192,128,'Ā',22,800,r?'var(--onc)':'var(--ink)')+T(72,74,'0,35',18)+T(192,74,r?'0,65':'?',r?22:22,800)+T(150,190,'P(A) + P(Ā) = 1',18,700,'var(--mut)')},\n {q:'A және B үйлесімсіз оқиғалар болса, P(A + B) неге тең?',o:['P(A) · P(B)','P(A) + P(B)','P(A) + P(B) − P(AB)','P(A) − P(B)'],a:1,s:'Үйлесімсіз оқиғалардың ортақ бөлігі жоқ, сондықтан P(A + B) = P(A) + P(B).',p:r=>venn(92,208,56,r,'c7')+T(92,120,'A',26,800)+T(208,120,'B',26,800)+(r?T(150,204,'P(A) + P(B)',20,800):'')},\n {q:'A және B үйлесімді оқиғалар болса, P(A + B) неге тең?',o:['P(A) + P(B)','P(A) · P(B)','P(A) + P(B) − P(AB)','P(A) + P(B) + P(AB)'],a:2,s:'Ортақ бөлік AB екі рет саналып кетпеуі үшін оны бір рет алып тастаймыз.',p:r=>venn(118,182,62,r,'c8')+(r?`<circle cx=\"182\" cy=\"112\" r=\"62\" fill=\"var(--lime)\" clip-path=\"url(#c8)\"/><circle cx=\"118\" cy=\"112\" r=\"62\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\"/><circle cx=\"182\" cy=\"112\" r=\"62\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\"/>`+T(150,120,'AB',18,800,'var(--onc)'):'')+T(86,120,'A',26,800)+T(214,120,'B',26,800)},\n {q:'Ойын сүйегін бір рет лақтырғанда 2 немесе 5 түсу ықтималдығы:',o:['1/36','1/6','1/3','1/2'],a:2,s:'Қолайлы нәтижелер 2 және 5. Олар үйлесімсіз: P = 1/6 + 1/6 = 1/3.',p:r=>six(n=>r&&(n==2||n==5))},\n {q:'1-ден 20-ға дейінгі натурал сандардан кездейсоқ бір сан таңдалды. Оның 2-ге немесе 5-ке бөлінетін сан болу ықтималдығы:',o:['0,7','0,6','0,5','0,1'],a:1,s:'2-ге бөлінетін 10 сан, 5-ке бөлінетін 4 сан, екеуіне де бөлінетін 2 сан (10 және 20). P = (10 + 4 − 2)/20 = 0,6.',p:r=>Array.from({length:20},(_,k)=>{const n=k+1,x=22+(k%5)*52,y=14+Math.floor(k/5)*50,h=r&&(n%2==0||n%5==0),b=r&&n%10==0;return `<rect x=\"${x}\" y=\"${y}\" width=\"46\" height=\"44\" rx=\"10\" fill=\"${h?'var(--lime)':'var(--card)'}\" stroke=\"var(--ink)\" stroke-width=\"${b?4:2}\"/>`+T(x+23,y+29,n,18,b?800:600,h?'var(--onc)':'var(--ink)')}).join('')}\n];\nconst $=id=>document.getElementById(id);\nlet st={i:0,sc:[0,0],res:[],picked:null,names:['1-топ','2-топ'],timer:true};\nlet left=30,tick=null;\nconst team=()=>st.i%2;\nfunction stop(){clearInterval(tick);tick=null}\nfunction ring(){$('sec').textContent=left;$('arc').setAttribute('stroke-dashoffset',138.2*(1-left/30));$('arc').setAttribute('stroke',left<=5?'var(--bad)':'var(--lime)')}\nfunction startTimer(){stop();left=30;ring();$('ring').style.visibility=st.timer?'visible':'hidden';if(!st.timer)return;tick=setInterval(()=>{left--;ring();if(left<=0){stop();answer(-1)}},1000)}\nfunction dots(){$('dots').innerHTML=Q.map((_,k)=>{const r=st.res[k];return `<span class=\"dot ${r===true?'ok':r===false?'no':''} ${k==st.i&&st.res.length<10?'cur':''}\">${k+1}<\/span>`}).join('')}\nfunction score(){$('s0').textContent=st.sc[0];$('s1').textContent=st.sc[1];$('tm0').classList.toggle('on',team()==0&&st.res.length<10);$('tm1').classList.toggle('on',team()==1&&st.res.length<10)}\nfunction show(){\n  const d=Q[st.i],t=team(),done=st.picked!==null;\n  $('stage').classList.remove('over');\n  $('num').textContent=`Сұрақ ${st.i+1} / 10`;\n  $('turn').textContent='Кезек: '+st.names[t];\n  $('turn').style.setProperty('--tc',t?'var(--org)':'var(--lime)');\n  $('q').textContent=d.q;\n  $('pic').innerHTML=`<svg viewBox=\"0 0 300 224\">${d.p(done)}<\/svg>`;\n  $('opts').innerHTML=d.o.map((o,k)=>`<button class=\"opt\" data-k=\"${k}\"><em>${L[k]}<\/em><span><\/span><\/button>`).join('');\n  [...$('opts').children].forEach((b,k)=>{b.querySelector('span').textContent=d.o[k];b.onclick=()=>answer(k)});\n  $('fb').classList.remove('show');\n  dots();score();\n  if(done)paint();else startTimer();\n}\nfunction paint(){\n  const d=Q[st.i],p=st.picked,ok=p===d.a;\n  [...$('opts').children].forEach((b,k)=>{b.disabled=true;if(k===d.a)b.classList.add('ok');else if(k===p)b.classList.add('no');else b.classList.add('dim')});\n  $('pic').innerHTML=`<svg viewBox=\"0 0 300 224\">${d.p(true)}<\/svg>`;\n  $('fbt').textContent=p===-1?'Уақыт бітті. Дұрыс жауап: '+L[d.a]:ok?'Дұрыс! +1 ұпай':'Қате. Дұрыс жауап: '+L[d.a];\n  $('fbt').style.color=ok?'inherit':'var(--bad)';\n  $('fbp').textContent=d.s;\n  $('next').firstChild.textContent=st.i==9?'Нәтижені көру ':'Келесі сұрақ ';\n  $('fb').classList.add('show');\n  $('next').focus({preventScroll:true});\n  $('ring').style.visibility='hidden';\n}\nfunction answer(k){\n  if(st.picked!==null)return;\n  stop();st.picked=k;const ok=k===Q[st.i].a;\n  st.res[st.i]=ok;if(ok)st.sc[team()]++;\n  dots();score();paint();\n}\nfunction next(){\n  if(st.picked===null)return;\n  if(st.i<9){st.i++;st.picked=null;show()}else finish();\n}\nfunction finish(){\n  stop();st.over=true;\n  $('stage').classList.add('over');\n  const [a,b]=st.sc,n=st.names;\n  $('win').textContent=a==b?'Тең түсті!':'Жеңімпаз: '+(a>b?n[0]:n[1]);\n  $('winp').textContent=`Дұрыс жауаптар: ${a+b} / 10`;\n  $('bars').innerHTML=[0,1].map(t=>`<div class=\"bar\" style=\"--tc:${t?'var(--org)':'var(--lime)'}\"><span class=\"nm\"><\/span><div><span style=\"width:${st.sc[t]/5*100}%\"><\/span><\/div><b>${st.sc[t]}<\/b><\/div>`).join('');\n  [...$('bars').querySelectorAll('.nm')].forEach((e,t)=>e.textContent=n[t]);\n  dots();score();\n}\nfunction reset(){st={i:0,sc:[0,0],res:[],picked:null,names:st.names,timer:st.timer};show()}\n$('next').onclick=next;\n$('again').onclick=reset;\n$('tg').onchange=e=>{st.timer=e.target.checked;if(st.picked===null&&!st.over)startTimer()};\n[0,1].forEach(t=>{$('n'+t).oninput=e=>{st.names[t]=e.target.value||((t+1)+'-топ');if(!st.over)$('turn').textContent='Кезек: '+st.names[team()]}});\ndocument.addEventListener('keydown',e=>{\n  if(e.target.tagName=='INPUT'&&e.target.type!='checkbox')return;\n  const k='1234'.indexOf(e.key);\n  if(k>=0&&st.picked===null&&!st.over){answer(k);return}\n  if(e.key=='Enter'&&st.picked!==null&&!st.over&&document.activeElement.tagName!='BUTTON'){e.preventDefault();next()}\n});\nfunction start(data){\n  if(data&&Array.isArray(data.sc))st=Object.assign(st,data);\n  $('n0').value=st.names[0];$('n1').value=st.names[1];$('tg').checked=st.timer;\n  if(st.over){show();finish()}else show();\n}\nwindow.claude?.hot?.snapshot?.(()=>st);\nwindow.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});\n}\n<\/script>\n<script>addEventListener('keydown',e=>{const k=e.key,inInput=e.target.closest&&e.target.closest('input');if(['ArrowRight','ArrowLeft','PageUp','PageDown','Home','End'].includes(k)||(!inInput&&'tTpPfFwWbBеЕзЗаАцЦиИ'.includes(k)&&k.length===1)){try{parent.postMessage({deckKey:k},'*')}catch(x){}}});<\/script>\n<\/body>\n<\/html>\n";
+const KEY='teacher-panel-v1';
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.classes)||!S.classes.length)S={classes:[{id:'c1',name:'10-синф',students:[],picked:[],groups:[]}],cur:'c1',open:true,tab:'timer',timerMin:5,norep:true,ng:3};
+S.tab=({students:'journal',pen:'board'})[S.tab]||S.tab||'timer';
+S.tmode=S.tmode||'down';S.nthr=S.nthr||60;
+S.classes.forEach(c=>{c.students.forEach(s=>{s.p=s.p||0});c.picked=c.picked||[];c.groups=c.groups||[]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C=()=>S.classes.find(c=>c.id===S.cur)||S.classes[0];
+const mmss=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(s)}`:`${p(m)}:${p(s)}`};
+
+/* layout */
+function pw(){return(S.open&&innerWidth>=900)?380:0}
+function fit(){const P=pw(),W=innerWidth-P,H=innerHeight,s=Math.min(W/1920,H/1080);stage.style.left=(W/2)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;document.documentElement.style.setProperty('--pw',P+'px');tp.classList.toggle('open',!!S.open);document.body.classList.toggle('narrow',innerWidth<900)}
+function togglePanel(v){S.open=v===undefined?!S.open:v;save();fit()}
+
+/* slides */
+function countUp(el){const to=parseFloat(el.dataset.count),d=+el.dataset.dec||2,t0=performance.now(),dur=1100;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(to,d);return}const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e,d);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function counts(root){root.querySelectorAll('[data-count]').forEach(el=>{if(el.closest('.frag:not(.shown)'))return;countUp(el)})}
+function go(n){if(n<0||n>=N)return;slides[cur].classList.remove('active','on');cur=n;const s=slides[cur];s.querySelectorAll('.frag').forEach(f=>f.classList.remove('shown'));s.classList.add('active');void s.offsetWidth;s.classList.add('on');counts(s);$('#cnt').textContent=`${cur+1} / ${N}`;$('#bar i').style.width=((cur+1)/N*100)+'%';if(s.hasAttribute('data-game')){const f=s.querySelector('iframe');if(!f.srcdoc)f.srcdoc=GAME}redraw();try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+function next(){const f=slides[cur].querySelector('.frag:not(.shown)');if(f){f.classList.add('shown');counts(f)}else go(cur+1)}
+function prev(){const sh=slides[cur].querySelectorAll('.frag.shown');if(sh.length)sh[sh.length-1].classList.remove('shown');else go(cur-1)}
+
+/* board: pen, eraser, whiteboard, dark screen */
+const ink=$('#ink'),ctx=ink.getContext('2d'),strokes={};let pen=false,btool='pen',pc='#EF4B3C',psz=8,drawing=null,erasing=false,wbOn=false;
+const sk=()=>wbOn?'wb':cur;
+function drawStroke(s){ctx.strokeStyle=s.c;ctx.lineWidth=s.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke()}
+function redraw(){ctx.clearRect(0,0,1920,1080);(strokes[sk()]||[]).forEach(drawStroke)}
+function pt(e){const r=ink.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1920,(e.clientY-r.top)/r.height*1080]}
+function erase(q){const r=psz*2+22,a=strokes[sk()]||[],b=a.filter(s=>!s.p.some(p=>(p[0]-q[0])**2+(p[1]-q[1])**2<r*r));if(b.length!==a.length){strokes[sk()]=b;redraw()}}
+ink.addEventListener('pointerdown',e=>{if(!pen)return;e.preventDefault();try{ink.setPointerCapture(e.pointerId)}catch(x){}if(btool==='eraser'){erasing=true;erase(pt(e));return}drawing={c:pc,w:psz,p:[pt(e)]};(strokes[sk()]=strokes[sk()]||[]).push(drawing);redraw()});
+ink.addEventListener('pointermove',e=>{if(erasing){erase(pt(e));return}if(!drawing)return;const q=pt(e),l=drawing.p[drawing.p.length-1];drawing.p.push(q);ctx.strokeStyle=drawing.c;ctx.lineWidth=drawing.w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()});
+const endDraw=()=>{drawing=null;erasing=false};ink.addEventListener('pointerup',endDraw);ink.addEventListener('pointercancel',endDraw);
+function setPen(on){pen=on;document.body.classList.toggle('pen',on);document.body.classList.toggle('erase',on&&btool==='eraser');$('#pentg').textContent=on?'Ёзишни ўчириш':'Ёзишни ёқиш';$('#pentg').classList.toggle('on',on)}
+function setTool(t){btool=t;document.querySelectorAll('#btool button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));setPen(true)}
+function penUI(){document.querySelectorAll('#pcol button').forEach(b=>b.classList.toggle('on',b.dataset.c===pc));document.querySelectorAll('#psz button').forEach(b=>b.classList.toggle('on',+b.dataset.w===psz));document.querySelectorAll('#btool button').forEach(b=>b.classList.toggle('on',b.dataset.t===btool))}
+function setWB(on){wbOn=on;$('#wb').hidden=!on;$('#wbtg').textContent=on?'Оқ доскани ёпиш':'Оқ доска';$('#wbtg').classList.toggle('on',on);if(on){btool='pen';penUI();setPen(true)}redraw()}
+function setDark(on){$('#dark').hidden=!on}
+$('#pentg').onclick=()=>setPen(!pen);
+$('#btool').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
+$('#pcol').onclick=e=>{const b=e.target.closest('button');if(!b)return;pc=b.dataset.c;btool='pen';penUI();setPen(true)};
+$('#psz').onclick=e=>{const b=e.target.closest('button');if(!b)return;psz=+b.dataset.w;penUI()};
+$('#pundo').onclick=()=>{(strokes[sk()]||[]).pop();redraw()};
+$('#pclr').onclick=()=>{strokes[sk()]=[];redraw()};
+$('#wbtg').onclick=()=>setWB(!wbOn);
+$('#darkb').onclick=()=>setDark(true);
+$('#dark').onclick=()=>setDark(false);
+
+/* tabs */
+function tab(t){S.tab=t;save();document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+t)}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('.tb');if(b)tab(b.dataset.tab)};
+function twoStep(btn,fn){if(btn.dataset.arm){clearTimeout(+btn.dataset.arm);delete btn.dataset.arm;btn.textContent=btn.dataset.lbl;fn();return}btn.dataset.lbl=btn.textContent;btn.textContent='Яна бир марта босинг';btn.dataset.arm=setTimeout(()=>{delete btn.dataset.arm;btn.textContent=btn.dataset.lbl},3000)}
+
+/* timer + stopwatch */
+let tTotal=Math.round(S.timerMin*60),tLeft=tTotal,el=0,tRun=false,tInt=null,actx=null;
+const up=()=>S.tmode==='up';
+function tDraw(){const txt=up()?mmss(el):mmss(tLeft);$('#tdisp').textContent=txt;$('#mini').textContent=txt;$('#mini').hidden=!(tRun||(up()?el>0:(tLeft<tTotal&&tLeft>0)));$('#tbar').style.width=(tTotal?tLeft/tTotal*100:0)+'%';const paused=up()?el>0:(tLeft<tTotal&&tLeft>0);$('#tgo').textContent=tRun?'Тўхтатиш':(paused?'Давом этиш':'Бошлаш');document.querySelectorAll('#tmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.tmode));$('#tdown').hidden=up();$('#t30').hidden=up();$('#tbarw').hidden=up()}
+function tStop(){tRun=false;clearInterval(tInt);tDraw()}
+function tSet(min){tStop();min=Math.max(.5,Math.min(180,+min||5));S.timerMin=min;save();tTotal=tLeft=Math.round(min*60);$('#tmin').value=min;$('#tend').hidden=true;tp.classList.remove('alarm');tDraw()}
+function beep(at){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.start(t);o.stop(t+.45)}
+function tDone(){[0,.6,1.2].forEach(beep);$('#tend').hidden=false;tp.classList.add('alarm');if(!S.open)togglePanel(true);tab('timer')}
+function tStart(){if(!up()&&tLeft<=0)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}tRun=true;clearInterval(tInt);tInt=setInterval(()=>{if(up())el++;else{tLeft--;if(tLeft<=0){tLeft=0;tStop();tDone()}}tDraw()},1000);tDraw()}
+$('#tgo').onclick=()=>tRun?tStop():tStart();
+$('#trs').onclick=()=>{if(up()){tStop();el=0;tDraw()}else tSet(S.timerMin)};
+$('#t30').onclick=()=>{tLeft+=30;tTotal=Math.max(tTotal,tLeft);$('#tend').hidden=true;tp.classList.remove('alarm');tDraw()};
+$('#tmode').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S.tmode)return;tStop();S.tmode=b.dataset.m;save();$('#tend').hidden=true;tp.classList.remove('alarm');tDraw()};
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>tSet(+b.dataset.min));
+$('#tsetb').onclick=()=>tSet($('#tmin').value);
+$('#tmin').onkeydown=e=>{if(e.key==='Enter')tSet(e.target.value)};
+$('#mini').onclick=()=>{togglePanel(true);tab('timer')};
+
+/* journal: classes, attendance, points */
+function renderStudents(){const c=C(),L=c.students;$('#cls').innerHTML=S.classes.map(k=>`<option value="${esc(k.id)}"${k.id===c.id?' selected':''}>${esc(k.name)}</option>`).join('');$('#scount').textContent=L.length?`Ҳозир: ${L.filter(s=>!s.a).length} / ${L.length}. Исмни боссангиз — «келмаган» деб белгиланади.`:'';$('#slist').innerHTML=L.length?L.map((s,i)=>`<li class="${s.a?'abs':''}"><button class="nm" data-i="${i}">${esc(s.n)}</button><button class="pm" data-i="${i}" data-d="-1" aria-label="Балл айириш">−</button><b class="pv">${s.p||0}</b><button class="pm" data-i="${i}" data-d="1" aria-label="Балл қўшиш">+</button><button class="x" data-i="${i}" aria-label="Ўчириш">×</button></li>`).join(''):'<li class="empty">Ўқувчи исмини ёзиб «Қўшиш» тугмасини босинг ёки бутун рўйхатни бирданига қўйинг. Рўйхат шу компьютерда сақланади.</li>';$('#delcls').disabled=S.classes.length<2;renderPick();renderGroups()}
+function addNames(txt){const c=C(),add=String(txt).split(/\n|,|;/).map(s=>s.trim()).filter(Boolean);add.forEach(n=>c.students.push({n,a:false,p:0}));if(add.length){save();renderStudents()}return add.length}
+$('#sadd').onclick=()=>{if(addNames($('#sname').value))$('#sname').value='';$('#sname').focus()};
+$('#sname').onkeydown=e=>{if(e.key==='Enter')$('#sadd').click()};
+$('#sbulkok').onclick=()=>{if(addNames($('#sbulk').value)){$('#sbulk').value='';$('#sbulk').closest('details').open=false}};
+$('#slist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C(),i=+b.dataset.i,s=c.students[i];if(!s)return;if(b.classList.contains('x'))c.students.splice(i,1);else if(b.classList.contains('pm'))s.p=Math.max(0,(s.p||0)+(+b.dataset.d));else s.a=!s.a;save();const sc=$('#p-journal').scrollTop;renderStudents();$('#p-journal').scrollTop=sc};
+$('#allhere').onclick=()=>{C().students.forEach(s=>s.a=false);save();renderStudents()};
+$('#plusall').onclick=()=>{C().students.forEach(s=>{if(!s.a)s.p=(s.p||0)+1});save();renderStudents()};
+$('#pzero').onclick=e=>twoStep(e.currentTarget,()=>{C().students.forEach(s=>s.p=0);save();renderStudents()});
+$('#cls').onchange=e=>{S.cur=e.target.value;save();renderStudents()};
+$('#addcls').onclick=()=>{const r=$('#newclsrow');r.hidden=!r.hidden;if(!r.hidden)$('#newcls').focus()};
+$('#newclsok').onclick=()=>{const n=$('#newcls').value.trim();if(!n)return;const id='c'+Date.now();S.classes.push({id,name:n,students:[],picked:[],groups:[]});S.cur=id;save();$('#newcls').value='';$('#newclsrow').hidden=true;renderStudents()};
+$('#newcls').onkeydown=e=>{if(e.key==='Enter')$('#newclsok').click()};
+$('#sclear').onclick=e=>twoStep(e.currentTarget,()=>{const c=C();c.students=[];c.picked=[];save();renderStudents()});
+$('#delcls').onclick=e=>{if(S.classes.length<2)return;twoStep(e.currentTarget,()=>{S.classes=S.classes.filter(c=>c.id!==S.cur);S.cur=S.classes[0].id;save();renderStudents()})};
+
+/* random pick */
+const present=()=>C().students.filter(s=>!s.a).map(s=>s.n);
+let lastPick=null;
+function renderPick(){const c=C(),p=present();const asked=c.picked.filter(n=>p.includes(n)).length;$('#pinfo').textContent=p.length?(S.norep?`Сўралган: ${asked} / ${p.length}`:`${p.length} ўқувчи`):'Аввал «Журнал» бўлимига исмларни қўшинг.';$('#norep').checked=!!S.norep;$('#pgo').disabled=!p.length}
+let spinning=false;
+function pick(){if(spinning)return;const c=C(),all=present();if(!all.length)return;let pool=S.norep?all.filter(n=>!c.picked.includes(n)):all;if(!pool.length){c.picked=[];pool=all}const fin=pool[Math.floor(Math.random()*pool.length)],elp=$('#pname');spinning=true;elp.classList.remove('hit');$('#ppt').hidden=true;let k=0,d=70;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const spin=()=>{elp.textContent=all[Math.floor(Math.random()*all.length)];k++;d*=1.13;if(k<14&&!reduce)setTimeout(spin,d);else{elp.textContent=fin;void elp.offsetWidth;elp.classList.add('hit');if(S.norep)c.picked.push(fin);lastPick=fin;$('#ppt').hidden=false;$('#ppt').disabled=false;$('#ppt').textContent=`+1 балл: ${fin}`;save();spinning=false;renderPick()}};spin()}
+$('#pgo').onclick=pick;
+$('#ppt').onclick=()=>{const s=C().students.find(x=>x.n===lastPick&&!x.a)||C().students.find(x=>x.n===lastPick);if(!s)return;s.p=(s.p||0)+1;save();renderStudents();$('#ppt').disabled=true;$('#ppt').textContent=`Балл қўшилди: ${s.n} (${s.p})`};
+$('#norep').onchange=e=>{S.norep=e.target.checked;save();renderPick()};
+$('#preset').onclick=()=>{C().picked=[];save();$('#pname').textContent='?';$('#pname').classList.remove('hit');$('#ppt').hidden=true;renderPick()};
+
+/* groups */
+const GC=['#A3E635','#F28C38','#4FA3F7','#E25C7A','#9B7BEA','#2EC4B6'];
+function renderGroups(){const c=C();document.querySelectorAll('#ngs button').forEach(b=>b.classList.toggle('on',+b.dataset.n===S.ng));const mx=Math.max(0,...c.groups.map(g=>g.score));$('#glist').innerHTML=c.groups.length?c.groups.map((g,i)=>`<div class="gc${mx>0&&g.score===mx?' top':''}" style="--gc:${GC[i%6]}"><div class="gh"><input data-i="${i}" value="${esc(g.name)}" aria-label="Гуруҳ номи"><div class="sc"><button data-i="${i}" data-d="-1" aria-label="Балл айириш">−</button><b>${g.score}</b><button data-i="${i}" data-d="1" aria-label="Балл қўшиш">+</button></div></div>${g.members.length?`<p>${g.members.map(esc).join(', ')}</p>`:''}</div>`).join(''):'<p class="empty">Гуруҳлар сонини танланг ва «Гуруҳларга бўлиш» тугмасини босинг. Келмаганлар гуруҳга қўшилмайди. Рўйхат бўш бўлса, фақат балл жадвали тузилади.</p>'}
+function split(){const c=C(),n=S.ng,names=present();for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}const g=Array.from({length:n},(_,i)=>({name:(i+1)+'-гуруҳ',members:[],score:0}));names.forEach((nm,i)=>g[i%n].members.push(nm));c.groups=g;save();renderGroups()}
+$('#ngs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ng=+b.dataset.n;save();renderGroups()};
+$('#gsplit').onclick=split;
+$('#glist').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;const g=C().groups[+b.dataset.i];g.score=Math.max(0,g.score+(+b.dataset.d));save();renderGroups()};
+$('#glist').addEventListener('change',e=>{if(e.target.matches('input')){C().groups[+e.target.dataset.i].name=e.target.value.trim()||((+e.target.dataset.i+1)+'-гуруҳ');save()}});
+$('#gzero').onclick=e=>twoStep(e.currentTarget,()=>{C().groups.forEach(g=>g.score=0);save();renderGroups()});
+
+/* noise meter: microphone level tuned to the quiet room, kind monster, silence time */
+const MC={off:'#C9D2C4',sleep:'#BFE3FF',mid:'#FFE58A',loud:'#FFB3A8'};
+const ML={off:'Ўчиқ',sleep:'Жим',mid:'Бироз шовқин',loud:'Жуда шовқин!'};
+function monster(st){const c=MC[st],k='#16170F',eyes=st==='loud'?`<circle cx="76" cy="90" r="15" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="124" cy="90" r="15" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="76" cy="92" r="6" fill="${k}"/><circle cx="124" cy="92" r="6" fill="${k}"/><ellipse cx="100" cy="127" rx="12" ry="14" fill="${k}"/>`:st==='mid'?`<circle cx="76" cy="92" r="10" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="124" cy="92" r="10" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="76" cy="95" r="4" fill="${k}"/><circle cx="124" cy="95" r="4" fill="${k}"/><path d="M89 122h22" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`:`<path d="M64 92q12 9 24 0M112 92q12 9 24 0M93 118q7 5 14 0" fill="none" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`;return `<svg class="${st}" viewBox="0 0 200 170" width="170" height="145" aria-label="${ML[st]}"><circle cx="58" cy="52" r="14" fill="${c}" stroke="${k}" stroke-width="3"/><circle cx="142" cy="52" r="14" fill="${c}" stroke="${k}" stroke-width="3"/><path d="M30 110C30 60 60 40 100 40C140 40 170 60 170 110C170 145 145 160 100 160C55 160 30 145 30 110Z" fill="${c}" stroke="${k}" stroke-width="3"/><ellipse cx="62" cy="112" rx="9" ry="6" fill="#FFC7C2"/><ellipse cx="138" cy="112" rx="9" ry="6" fill="#FFC7C2"/>${eyes}</svg>`}
+let nOn=false,nStream=null,nCtx=null,nAn=null,nRaf=null,nBase=null,nSamples=[],nT0=0,nSmooth=0,nSil=0,nLast=0,nMood='';
+function nMoodSet(m){if(m===nMood)return;nMood=m;$('#mon').innerHTML=monster(m);$('#nlab').textContent=ML[m];$('#nlab').className='nlab '+m}
+function nUI(){$('#ngo').textContent=nOn?'Шовқин ўлчагични ўчириш':'Шовқин ўлчагични ёқиш';$('#ngo').classList.toggle('on',nOn);$('#nthr').value=S.nthr;$('#nthrv').textContent=S.nthr;$('#nmark').style.left=S.nthr+'%';$('#nsil').textContent=mmss(nSil)}
+async function nStart(){try{nStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('#nstat').textContent='Микрофон очилмади. Браузерда микрофонга рухсат беринг ва яна босинг.';return}
+  nCtx=new(window.AudioContext||window.webkitAudioContext)();if(nCtx.state==='suspended')await nCtx.resume();const src=nCtx.createMediaStreamSource(nStream);nAn=nCtx.createAnalyser();nAn.fftSize=2048;src.connect(nAn);const data=new Float32Array(nAn.fftSize);
+  nOn=true;nBase=null;nSamples=[];nT0=nLast=performance.now();nSmooth=0;nUI();
+  const loop=now=>{nAn.getFloatTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];const db=20*Math.log10(Math.sqrt(sum/data.length)+1e-8);const dt=(now-nLast)/1000;nLast=now;
+    if(nBase==null){nSamples.push(db);$('#nstat').textContent='Синфни тинглаяпман… 3 сония жим туринг.';if(now-nT0>2500){const so=[...nSamples].sort((a,b)=>a-b);nBase=Math.min(so[Math.floor(so.length/2)],-35);$('#nstat').textContent='Тайёр. Ҳайвонча синф жим бўлса ухлайди, шовқин бўлса уйғонади.'}}
+    else{const lv=Math.max(0,Math.min(100,10+(db-nBase)*2.6));nSmooth=nSmooth*.8+lv*.2;$('#nlvl').style.width=nSmooth+'%';const th=S.nthr;$('#nlvl').style.background=nSmooth>=th?'#EF4B3C':nSmooth>=th*.5?'#F2C94C':'#A3E635';nMoodSet(nSmooth<th*.5?'sleep':nSmooth<th?'mid':'loud');if(nSmooth<th){nSil+=dt;$('#nsil').textContent=mmss(nSil)}}
+    nRaf=requestAnimationFrame(loop)};
+  nRaf=requestAnimationFrame(loop)}
+function nStop(){nOn=false;cancelAnimationFrame(nRaf);if(nStream)nStream.getTracks().forEach(t=>t.stop());if(nCtx)nCtx.close();nStream=nCtx=null;$('#nlvl').style.width='0';nMoodSet('off');$('#nstat').textContent='Ўчирилди.';nUI()}
+$('#ngo').onclick=()=>nOn?nStop():nStart();
+$('#nthr').oninput=e=>{S.nthr=+e.target.value;save();nUI()};
+$('#ncal').onclick=()=>{if(!nOn)return;nBase=null;nSamples=[];nT0=performance.now()};
+$('#nsilr').onclick=()=>{nSil=0;nUI()};
+
+/* nav + keys */
+$('#next').onclick=e=>{e.stopPropagation();next()};
+$('#prev').onclick=e=>{e.stopPropagation();prev()};
+$('#fs').onclick=e=>{e.stopPropagation();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}};
+$('#tpb').onclick=()=>togglePanel();
+$('#tpx').onclick=()=>togglePanel(false);
+function handleKey(k,e){
+  if(!$('#dark').hidden&&!['b','B','и','И'].includes(k)){setDark(false);return}
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e&&e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e&&e.preventDefault();prev()}
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);
+  else if('fFаА'.includes(k)&&k.length===1)$('#fs').click();
+  else if('tTеЕ'.includes(k)&&k.length===1)togglePanel();
+  else if('pPзЗ'.includes(k)&&k.length===1)setPen(!pen);
+  else if('wWцЦ'.includes(k)&&k.length===1)setWB(!wbOn);
+  else if('bBиИ'.includes(k)&&k.length===1)setDark($('#dark').hidden);
+  else if(k==='Escape'){if(wbOn)setWB(false);else if(pen)setPen(false)}
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select')){if(e.key==='Escape')e.target.blur();return}
+  if(e.target.closest&&e.target.closest('#tp')&&(e.key===' '||e.key==='Enter'))return;
+  handleKey(e.key,e);
+});
+addEventListener('message',e=>{const f=$('#gframe');if(f&&e.source===f.contentWindow&&e.data&&typeof e.data.deckKey==='string'){f.blur();handleKey(e.data.deckKey)}});
+stage.addEventListener('click',e=>{if(pen)return;const r=stage.getBoundingClientRect();((e.clientX-r.left)<r.width*0.25)?prev():next()});
+let sx=null;
+stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(sx===null||pen){sx=null;return}const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)dx<0?next():prev();sx=null});
+addEventListener('resize',fit);
+
+/* start */
+$('#tmin').value=S.timerMin;
+fit();tab(S.tab);penUI();tDraw();renderStudents();nMoodSet('off');nUI();
+const h=parseInt(location.hash.slice(1));
+slides[0].classList.add('active');
+go(h>=1&&h<=N?h-1:0);
+
+}
+</script>
+</body>
+</html>
