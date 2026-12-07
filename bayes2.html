@@ -343,6 +343,22 @@ body.noanim .slide *,body.noanim .slide{animation:none!important;transition:none
 <p class="sm a" style="--i:5;margin-top:24px">Олдин — априори P(Aᵢ); кейин — апостериори P(Aᵢ/B). Кейинги эҳтимоллар йиғиндиси: 0,628 + 0,321 + 0,051 = 1.</p>
 </section>
 
+<!-- FL video 1 -->
+<section class="slide">
+<style>
+.vrow{display:flex;align-items:baseline;gap:28px;margin-bottom:28px}
+.vid{display:block;width:1230px;height:692px;border-radius:24px;background:#1D1E1C;margin:0 auto;object-fit:contain}
+</style>
+<div class="vrow a"><p class="eb" style="margin:0">Функционал саводхонлик · 1-вазият</p><h2 class="t" style="margin:0;font-size:52px">Мактабга кечикиш</h2></div>
+<video class="vid a" style="--i:1" src="video/task1.mp4" poster="video/task1.jpg" controls preload="metadata" playsinline></video>
+</section>
+
+<!-- FL video 2 -->
+<section class="slide">
+<div class="vrow a"><p class="eb" style="margin:0">Функционал саводхонлик · 2-вазият</p><h2 class="t" style="margin:0;font-size:52px">Экспресс-тест: фақат саволлар</h2></div>
+<video class="vid a" style="--i:1" src="video/task2.mp4" poster="video/task2.jpg" controls preload="metadata" playsinline></video>
+</section>
+
 <!-- 14 practice -->
 <section class="slide">
 <style>
@@ -559,7 +575,7 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 
 <nav id="dock" aria-label="Бошқарув">
 <button class="dk nav" id="prev" aria-label="Олдинги слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-<span id="cnt">1 / 16</span>
+<span id="cnt">1 / 18</span>
 <button class="dk nav" id="next" aria-label="Кейинги слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 <span class="sep"></span>
 <button class="dk" data-card="timer"><i class="dot"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Таймер</span></button>
@@ -683,7 +699,7 @@ function fit(){const W=innerWidth,H=innerHeight,s=Math.min(W/1920,H/1080);stage.
 /* slides */
 function countUp(el){const to=parseFloat(el.dataset.count),d=+el.dataset.dec||2;if(!S.anim){el.textContent=fmt(to,d);return}const t0=performance.now(),dur=1100;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e,d);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function counts(root){root.querySelectorAll('[data-count]').forEach(el=>{if(el.closest('.frag:not(.shown)'))return;countUp(el)})}
-function go(n){if(n<0||n>=N)return;slides[cur].classList.remove('active','on');cur=n;const s=slides[cur];s.querySelectorAll('.frag').forEach(f=>f.classList.remove('shown'));s.classList.add('active');void s.offsetWidth;s.classList.add('on');counts(s);$('#cnt').textContent=`${cur+1} / ${N}`;if(s.hasAttribute('data-game')){const f=s.querySelector('iframe');if(!f.srcdoc)f.srcdoc=GAME}redraw();try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+function go(n){if(n<0||n>=N)return;slides[cur].querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});slides[cur].classList.remove('active','on');cur=n;const s=slides[cur];s.querySelectorAll('.frag').forEach(f=>f.classList.remove('shown'));s.classList.add('active');void s.offsetWidth;s.classList.add('on');counts(s);$('#cnt').textContent=`${cur+1} / ${N}`;if(s.hasAttribute('data-game')){const f=s.querySelector('iframe');if(!f.srcdoc)f.srcdoc=GAME}redraw();try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
 function next(){const f=slides[cur].querySelector('.frag:not(.shown)');if(f){f.classList.add('shown');counts(f)}else go(cur+1)}
 function prev(){const sh=slides[cur].querySelectorAll('.frag.shown');if(sh.length)sh[sh.length-1].classList.remove('shown');else go(cur-1)}
 function applyAnim(){document.body.classList.toggle('noanim',!S.anim);setSw($('#anim'),S.anim)}
@@ -839,13 +855,14 @@ function handleKey(k,e){
 document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea,select')){if(e.key==='Escape')e.target.blur();return}
  if(e.target.closest&&e.target.closest('.sheet,#dock,#island')&&(e.key===' '||e.key==='Enter'))return;
+ if(e.target.tagName==='VIDEO'&&(e.key===' '||e.key==='Enter'))return;
  handleKey(e.key,e);
 });
 addEventListener('message',e=>{const f=$('#gframe');if(f&&e.source===f.contentWindow&&e.data&&typeof e.data.deckKey==='string'){f.blur();handleKey(e.data.deckKey)}});
-stage.addEventListener('click',e=>{if(pen)return;if(open){closeCard();return}const r=stage.getBoundingClientRect();((e.clientX-r.left)<r.width*0.25)?prev():next()});
+stage.addEventListener('click',e=>{if(pen||e.target.closest('video'))return;if(open){closeCard();return}const r=stage.getBoundingClientRect();((e.clientX-r.left)<r.width*0.25)?prev():next()});
 let sx=null;
 stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-stage.addEventListener('touchend',e=>{if(sx===null||pen){sx=null;return}const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){dx<0?next():prev();e.preventDefault()}sx=null});
+stage.addEventListener('touchend',e=>{if(sx===null||pen||e.target.closest('video')){sx=null;return}const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){dx<0?next():prev();e.preventDefault()}sx=null});
 addEventListener('resize',fit);
 
 /* start */
