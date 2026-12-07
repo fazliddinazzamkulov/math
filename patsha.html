@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Математика – ғылымдар патшасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: жарқын сынып сайысы — тақтадан алыстан оқылады
+   IDEA: екі команда ұпаймен тәжге қарай тартылады (патшаның тәжі)
+   PICTURE: ортадағы тәжге екі жақтан жететін ұпай жолы + үлкен сұрақ картасы
+   COLOUR/TYPE: ақ жер, қою сия, лайм (1-команда), күлгін (2-команда); Inter 900/600
+   LAYOUT: үстінде кезеңдер, ұпай тақтасы, ортада кезең, астында навигация */
+:root{color-scheme:light;--bg:#ffffff;--pn:#ffffff;--soft:#f3f5ef;--ink:#15171c;--mut:#5c6270;--ln:#e4e7df;--a:#a6e22e;--aI:#15200a;--b:#7c5cff;--bI:#fff;--hot:#ff4d4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,.55vw + 10px,24px)/1.45 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:.5em 1em;background:var(--ln);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px);background:#fff;border-bottom:1px solid var(--ln)}
+.top .lg{display:flex;align-items:center;gap:8px;font-weight:900;white-space:nowrap}
+.top .lg svg{width:30px;height:30px}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;align-items:center}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;background:transparent;color:var(--mut);font-size:.78em;padding:.3em .7em .3em .35em;min-height:42px;border-radius:999px}
+.tabs button i{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--soft);font-style:normal;font-weight:800;color:var(--ink)}
+.tabs button.dn i{background:#dff3c4}
+.tabs button.on{background:var(--ink);color:#fff}.tabs button.on i{background:var(--a);color:var(--aI)}
+.top .fs{background:var(--soft);font-size:.8em;white-space:nowrap}
+</style>
+<header class="top">
+  <div class="lg"><svg viewBox="0 0 24 24"><path d="M3 18 1.8 6.5l5.7 4.6L12 3l4.5 8.1 5.7-4.6L21 18Z" fill="#f2b705"/><rect x="3" y="19" width="18" height="2.5" rx="1" fill="#f2b705"/></svg><span>Ғылымдар патшасы</span></div>
+  <nav class="tabs" id="tabs"></nav>
+  <button class="fs" data-act="fs">⛶ Толық экран</button>
+</header>
+
+<style>
+.sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:clamp(10px,1.5vw,24px);align-items:center;padding:clamp(10px,1.2vw,18px) max(2vw,12px);background:var(--pn);border-bottom:1px solid var(--ln)}
+.tm{display:flex;align-items:center;gap:12px;border-radius:20px;padding:.5em .8em}
+.tm.A{background:var(--a);color:var(--aI)}.tm.B{background:var(--b);color:var(--bI);flex-direction:row-reverse;text-align:right}
+.tm .nm{font-weight:800;font-size:1.05em;line-height:1.1;overflow-wrap:anywhere}
+.tm .pt{font-weight:900;font-size:clamp(40px,3.6vw,76px);line-height:1;font-variant-numeric:tabular-nums;text-align:center}
+.tm .pt small{display:block;font-size:.24em;font-weight:700;opacity:.8}
+.tm .adj{display:flex;flex-direction:column;gap:4px;margin-left:auto}.tm.B .adj{margin-left:0;margin-right:auto}
+.tm .adj button{min-height:30px;padding:0 .6em;background:rgba(0,0,0,.1);font-size:.72em;line-height:1;opacity:.75}
+.trk{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bar{height:22px;border-radius:12px;background:var(--ln);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.bar.A i{background:var(--a)}.bar.B{justify-content:flex-end}.bar.B i{background:var(--b)}
+.crown{width:clamp(48px,4vw,80px);height:clamp(48px,4vw,80px)}
+.crown.wa path,.crown.wa rect{fill:var(--a)}.crown.wb path,.crown.wb rect{fill:var(--b)}
+.trk small{position:absolute;inset:auto 0 -1.4em;text-align:center;color:var(--mut);font-size:.7em}
+</style>
+<section class="sb" id="sb"></section>
+
+<style>
+main{flex:1;padding:clamp(14px,2vw,32px) max(3vw,14px);max-width:1680px;width:100%;margin:0 auto}
+.sh{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;margin-bottom:clamp(14px,1.6vw,26px)}
+.sn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:.1em .6em;font-weight:800;font-size:.75em}
+h1,h2{margin:.15em 0;line-height:1.05;text-wrap:balance;font-weight:900}
+h2{font-size:clamp(30px,2.6vw,56px)}
+.rule{margin:.3em 0 0;color:var(--mut);max-width:62ch}
+.how{margin-top:.5em;font-size:1.2em;font-weight:600;max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:.6em}.chips span{background:var(--soft);border:1px solid var(--ln);border-radius:999px;padding:.25em .9em;font-weight:700;font-size:.9em;white-space:nowrap}
+.chips span:first-child{background:#fff4cc;border-color:#f2d36b}.chips span:nth-child(2){background:#e9f8d4;border-color:#bde58a}
+.turn{display:flex;align-items:center;gap:12px;border-radius:18px;padding:.5em 1em;font-weight:800;font-size:1.25em;margin-bottom:.7em}
+.turn.A{background:var(--a);color:var(--aI)}.turn.B{background:var(--b);color:var(--bI)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px;font-weight:700}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:22px;height:22px;border-radius:6px}
+.timer{flex:none;display:flex;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:8px 10px}
+.timer .rg{position:relative;width:clamp(70px,5.6vw,110px);aspect-ratio:1}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:5}.timer .rb{stroke:var(--ln)}.timer .rf{stroke:var(--ink);stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,1.6vw,34px);font-weight:900;font-variant-numeric:tabular-nums}
+.timer.warn .rf{stroke:var(--hot)}.timer.warn b{color:var(--hot);animation:pl 1s infinite}
+.timer.done b{color:var(--hot)}
+@keyframes pl{50%{transform:scale(1.12)}}
+.timer .go{background:var(--ink);color:var(--bg)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:clamp(14px,1.4vw,26px)}
+.big{font-size:clamp(26px,2.3vw,52px);font-weight:800;line-height:1.2;text-wrap:balance}
+.ans{display:inline-block;margin-top:.5em;background:var(--ink);color:var(--bg);border-radius:12px;padding:.25em .7em;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tb{border:2px solid transparent}
+.tb.A{background:transparent;border-color:var(--a)}.tb.B{background:transparent;border-color:var(--b)}
+.tb.A.on{background:var(--a);color:var(--aI)}.tb.B.on{background:var(--b);color:var(--bI)}
+.pri{background:var(--ink);color:var(--bg)}
+.ok{background:#20b25a;color:#fff}.no{background:var(--hot);color:#fff}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.4vw,24px)}
+@media(max-width:760px){.sb{grid-template-columns:1fr 1fr}.trk{grid-column:1/-1;order:3}.g2{grid-template-columns:1fr}.sh{flex-direction:column}.top .lg span{display:none}}
+</style>
+<main id="stage"></main>
+
+<style>
+.ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(2vw,12px);border-top:1px solid var(--ln);background:var(--pn)}
+.ft span{color:var(--mut);font-size:.8em;text-align:center}
+#cf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:9}
+</style>
+<footer class="ft">
+  <button data-act="prev" title="← пернесі">← Артқа</button>
+  <span></span>
+  <button class="pri" data-act="next" title="→ пернесі; Space — таймер">Келесі кезең →</button>
+</footer>
+<canvas id="cf"></canvas>
+
+<style>
+.cnt{text-align:center}.cnt .n{font-size:clamp(80px,9vw,190px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.cnt.A{border-top:10px solid var(--a)}.cnt.B{border-top:10px solid var(--b)}
+.cnt .row{justify-content:center}.cnt .row button{font-size:1.6em;min-width:3em}
+.qg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.2vw,20px)}
+.qc{aspect-ratio:1.25;border-radius:22px;font-size:clamp(34px,3.4vw,72px);font-weight:900;display:grid;place-items:center;position:relative;border:4px solid}
+.qc.A{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--pn))}.qc.B{border-color:var(--b);background:color-mix(in srgb,var(--b) 14%,var(--pn))}
+.qc small{position:absolute;top:8px;left:12px;font-size:.3em;font-weight:700;max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc em{position:absolute;bottom:6px;right:12px;font-style:normal;font-size:.5em}
+.qc.done{opacity:.55}
+.own{display:inline-block;border-radius:10px;padding:.15em .7em;font-weight:800;margin-bottom:.6em}
+.own.A{background:var(--a);color:var(--aI)}.own.B{background:var(--b);color:var(--bI)}
+.ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,20px)}
+.ex .card{text-align:center;font-size:clamp(28px,2.6vw,58px);font-weight:900;white-space:nowrap}
+.ex .card i{display:block;font-style:normal;color:var(--mut);font-size:.4em;font-weight:700}
+.ex .card .ans{font-size:.6em}
+.tl{display:grid;gap:clamp(10px,1.2vw,18px)}
+.tl .card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.tl .no1{font-size:2em;font-weight:900;color:var(--mut)}
+.tl .q{font-size:1.25em;font-weight:700}
+.tl .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:520px}
+.dots{display:flex;gap:8px;margin-bottom:14px}.dots button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.qg{grid-template-columns:repeat(2,1fr)}.ex{grid-template-columns:repeat(2,1fr)}.tl .card{grid-template-columns:1fr}}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}
+.hero h1{font-size:clamp(40px,4.6vw,96px)}
+.hero .crown{width:clamp(90px,9vw,170px);height:auto}
+.fld{display:grid;gap:6px;margin-bottom:12px}.fld label{font-weight:700;font-size:.85em}
+.fld input{font:inherit;font-size:max(16px,1em);padding:.55em .8em;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink)}
+.fld.A input{border-color:var(--a)}.fld.B input{border-color:var(--b)}
+ol.st{margin:0;padding-left:1.3em}ol.st li{padding:.18em 0}ol.st b{float:right;color:var(--mut)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.95em}th,td{padding:.45em .6em;border-bottom:1px solid var(--ln);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+tfoot td{font-weight:900;font-size:1.2em;border:0}
+.win{text-align:center}.win .big{font-size:clamp(38px,4vw,84px)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+
+<script>
+{
+const CROWN='<svg class="crown" viewBox="0 0 24 24"><path d="M3 18 1.8 6.5l5.7 4.6L12 3l4.5 8.1 5.7-4.6L21 18Z" fill="#f2b705"/><rect x="3" y="19" width="18" height="2.5" rx="1" fill="#f2b705"/></svg>';
+const S=[
+{id:'start',t:'Басталуы',type:'start'},
+{id:'tan',how:'Кезекпен атыңды айт және математикаға қатысты бір сөз ата. Сөз қайталанбауы керек!',chips:['Уақыт: 1 минут', '1 сөз = 1 ұпай', 'Ең көбі 5 ұпай'],t:'Жылдам танысу',type:'counter',time:60,max:5,rule:'Әр командаға 1 минут. Мүшелер кезекпен атын айтып, математикаға қатысты бір сөз немесе ұғым атайды. Қайталанған сөз есепке алынбайды. Әр сөз — 1 ұпай, ең көбі 5.'},
+{id:'oil',how:'Нөмірді таңда. Карточканың түсі — қай команданың сұрағы екенін көрсетеді.',chips:['Уақыт: 20 секунд', 'Дұрыс жауап = 1 ұпай', 'Әр командаға 5 сұрақ'],t:'Ойлан, тап!',type:'cards',time:20,p:1,rule:'Әр команда өз сұрағына жауап береді — 5 сұрақтан. Әр дұрыс жауап — 1 ұпай.',items:[
+['Бір аптада неше күн бар?','7 күн'],['1 метрде неше сантиметр бар?','100 сантиметр'],['Ең кіші екі таңбалы натурал сан қандай?','10'],['36 санының жартысы нешеге тең?','18'],['Тіктөртбұрыштың неше бұрышы бар?','4'],['1 сағатта неше минут бар?','60 минут'],['9 × 7 нешеге тең?','63'],['1000 санының алдындағы натурал сан қандай?','999'],['Қандай санды нөлге көбейтсе, нәтиже нөл болады?','Кез келген санды'],['Үшбұрыштың неше қабырғасы бар?','3']]},
+{id:'tez',how:'Мысалдарды қағазға шығарыңдар. Уақыт біткенде жауаптарды бірге тексереміз.',chips:['Уақыт: 2 минут', 'Дұрыс жауап = 1 ұпай', '8 мысал'],t:'Кім жылдам?',type:'speed',time:120,max:8,rule:'Командалар 8 өрнекті 2 минут ішінде қағазға шығарады. Әр дұрыс жауап — 1 ұпай.',items:[['48 + 27','75'],['100 − 36','64'],['8 × 9','72'],['72 : 8','9'],['125 + 75','200'],['90 : 10 + 6','15'],['7 × 6 − 12','30'],['64 : 8 + 14','22']]},
+{id:'log',how:'Ойланып, жауапты қағазға жазыңдар. Уақыт біткенде тексереміз.',chips:['Уақыт: 3 минут', 'Дұрыс жауап = 2 ұпай', '3 тапсырма'],t:'Логикалық аялдама',type:'tasks',time:180,p:2,rule:'Екі команда 3 тапсырманы да шешеді. Ойлануға 3 минут. Әр дұрыс жауап — 2 ұпай.',items:[
+['Екі әке мен екі бала серуенге шықты. Барлығы үш адам болды. Бұл қалай?','Олар — ата, әке және бала'],['Үстелде 5 алма тұр. Оның екеуін алдың. Сенде неше алма бар?','2 алма'],['Бір санды 2-ге көбейтіп, нәтижесіне 10 қоссақ, 30 шығады. Ол қандай сан?','10, өйткені 10 × 2 + 10 = 30']]},
+{id:'omr',how:'Есепті шығарып, жауапты қағазға жазыңдар. Уақыт біткенде тексереміз.',chips:['Уақыт: 3 минут', 'Дұрыс жауап = 2 ұпай', '3 есеп'],t:'Математика өмірде',type:'tasks',time:180,p:2,rule:'Өмірден алынған 3 есеп. Екі команда да шешеді, уақыты 3 минут. Әр дұрыс жауап — 2 ұпай.',items:[
+['Бір дәптер 150 теңге тұрады. 5 дәптер неше теңге тұрады?','750 теңге'],['Автобуста 45 жолаушы болды. Аялдамада 18 адам түсіп, 5 адам мінді. Автобуста неше жолаушы болды?','32 жолаушы'],['Бір қорапта 12 қарындаш бар. 8 қорапта барлығы неше қарындаш бар?','96 қарындаш']]},
+{id:'kup',how:'Құпия санды таптың ба? Қолыңды көтер! Бірінші дұрыс тапқан команда ұпай алады.',chips:['Уақыт: 30 секунд', 'Бірінші тапқан = 1 ұпай', '3 жұмбақ'],t:'Құпия сан',type:'buzz',time:30,p:1,rule:'Жұмбақ санды бірінші тауып, қол көтерген команда 1 ұпай алады.',items:[
+['Мен — 100-дің төрттен бірімін. Мен қандай санмын?','25'],['Мені 3-ке көбейтсең, 36 шығады. Мен қандай санмын?','12'],['Маған 8-ді қоссаң, 15 шығады. Мен қандай санмын?','7']]},
+{id:'kap',how:'Капитандар шығады. Бірінші дұрыс жауап берген капитан командасына ұпай әкеледі.',chips:['Уақыт: 30 секунд', 'Бірінші тапқан = 1 ұпай', 'Тек капитандар'],t:'Капитандар сайысы',type:'buzz',time:30,p:1,rule:'Командалардың капитандары шығады. Бірінші дұрыс жауап берген капитан командасына 1 ұпай әкеледі.',items:[
+['Квадраттың қабырғасы 10 см. Оның периметрі неге тең?','40 см'],['Ұзындығы 20 см жолақ қағазды 4 тең бөлікке бөлді. Әр бөлігінің ұзындығы қандай?','5 см'],['1 килограмда неше грамм бар?','1000 г']]},
+{id:'fin',t:'Қорытынды',type:'final'}];
+const MAX=36,KEY='mat-patsha-v1',TM=['A','B'];
+const def=()=>({names:['Math Stars','Smart Kids'],cur:0,aw:{},res:{},rev:{},adj:[0,0],open:null,bi:{}});
+let st=def();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.aw)st=Object.assign(def(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=t=>esc(st.names[t]||('Команда '+(t+1)));
+const sc=(id,t)=>{let n=0;for(const k in st.aw)if(k.startsWith(id+':'))n+=st.aw[k][t]||0;return n};
+const tot=t=>S.reduce((a,s)=>a+sc(s.id,t),0)+st.adj[t];
+
+let AC;
+function snd(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const q={ok:[[660,.12],[990,.2]],no:[[170,.35]],end:[[880,.22],[660,.22],[440,.5]],tick:[[1250,.05]]}[k];let t=AC.currentTime;for(const[f,d]of q){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='no'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
+
+const T={total:0,left:0,run:false,iv:null};
+function tset(s){clearInterval(T.iv);T.run=false;T.total=T.left=s;tdraw()}
+function ttog(){if(!T.total)return;if(T.run){clearInterval(T.iv);T.run=false}else{if(T.left<=0)T.left=T.total;T.run=true;T.iv=setInterval(()=>{T.left--;if(T.left<=0){T.left=0;clearInterval(T.iv);T.run=false;snd('end')}else if(T.left<=5)snd('tick');tdraw()},1000)}tdraw()}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function tdraw(){const el=$('#timer');if(!el)return;el.querySelector('b').textContent=fmt(T.left);el.querySelector('.rf').style.strokeDashoffset=T.total?100*(1-T.left/T.total):0;el.classList.toggle('warn',T.run&&T.left<=10);el.classList.toggle('done',!T.run&&T.left===0);el.querySelector('.go').textContent=T.run?'❚❚ Тоқтату':'▶ Бастау'}
+const timerH=()=>`<div class="timer" id="timer"><div class="rg"><svg viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="19"/><circle class="rf" cx="22" cy="22" r="19" pathLength="100"/></svg><b></b></div><div class="row" style="flex-direction:column;gap:6px"><button class="go" data-act="tgo"></button><button data-act="trs">↺ Қайта</button></div></div>`;
+const head=(s,i)=>`<div class="sh"><div><span class="sn">${i}-кезең · барлығы ${S.length-2}</span><h2>${s.t}</h2><div class="how">${s.how}</div><div class="chips">${s.chips.map(c=>`<span>${c}</span>`).join('')}</div></div>${s.time?timerH():''}</div>`;
+const tb=(k,t,p,ex,lbl)=>`<button class="tb ${TM[t]} ${(st.aw[k]||[0,0])[t]>0?'on':''}" data-act="tog" data-k="${k}" data-t="${t}" data-p="${p}" data-x="${ex?1:0}">${lbl||nm(t)} +${p}</button>`;
+const revB=k=>st.rev[k]?'':`<button data-act="rev" data-k="${k}">Жауабын көрсету</button>`;
+
+function tabs(){$('#tabs').innerHTML=S.map((s,i)=>`<button class="${i===st.cur?'on':i<st.cur?'dn':''}" data-act="go" data-v="${i}"><i>${i===0?'▶':i===S.length-1?'★':i<st.cur?'✓':i}</i>${s.t}</button>`).join('');const on=$('#tabs .on');on&&on.scrollIntoView({block:'nearest',inline:'center'})}
+function board(){const a=tot(0),b=tot(1),w=a>b?'wa':b>a?'wb':'';
+$('#sb').innerHTML=[0,1].map(t=>`<div class="tm ${TM[t]}" style="order:${t?3:1}"><div class="pt">${tot(t)}<small>ұпай</small></div><div class="nm">${nm(t)}</div><div class="adj"><button data-act="adj" data-t="${t}" data-v="1" aria-label="Ұпай қосу">+1</button><button data-act="adj" data-t="${t}" data-v="-1" aria-label="Ұпай азайту">−1</button></div></div>`).join('')+
+`<div class="trk" style="order:2"><div class="bar A"><i style="width:${Math.min(100,Math.max(0,a)/MAX*100)}%"></i></div>${CROWN.replace('class="crown"','class="crown '+w+'"')}<div class="bar B"><i style="width:${Math.min(100,Math.max(0,b)/MAX*100)}%"></i></div><small>Тәжге дейін: ${MAX} ұпай</small></div>`}
+
+const R={
+start(){return `<div class="hero"><div><span class="sn">5-сынып · танымдық сайыс</span><h1>Математика – ғылымдар патшасы</h1><p class="rule">Мақсаты: математикаға қызығушылықты арттыру, логикалық ойлауды, жылдам есептеуді және топпен жұмысты дамыту.</p>
+<details><summary>Жүргізушінің ашылу сөзі</summary><p>Армысыздар, құрметті ұстаздар мен оқушылар! Бүгінгі «Математика – ғылымдар патшасы» атты сайыс сабағымызға қош келдіңіздер! Математика — дәлдікті, тапқырлықты және терең ойлауды қажет ететін ғылым. Бүгін білімімізді ортаға салып, кімнің жылдам, кімнің тапқыр екенін анықтаймыз. Барлықтарыңызға сәттілік тілейміз! Командалар өз атауы мен ұранын таныстырады, содан кейін әділқазылар алқасы таныстырылады.</p></details></div>
+<div class="card">${CROWN}<div class="fld A"><label for="n0">1-команда</label><input id="n0" value="${nm(0)}" maxlength="30"></div><div class="fld B"><label for="n1">2-команда</label><input id="n1" value="${nm(1)}" maxlength="30"></div>
+<ol class="st">${S.slice(1,-1).map(s=>`<li>${s.t}<b>${s.id==='tan'?5:s.id==='oil'?5:s.id==='tez'?8:s.items.length*s.p} ұпай</b></li>`).join('')}</ol>
+<div class="row" style="margin-top:14px"><button class="pri" data-act="begin">Сайысты бастау →</button>${resetB()}</div></div></div>`},
+counter(s,i){const k=s.id+':c',v=st.aw[k]||[0,0];return head(s,i)+`<div class="g2">${[0,1].map(t=>`<div class="card cnt ${TM[t]}"><div class="big">${nm(t)}</div><div class="n">${v[t]}</div><div class="row"><button data-act="dec" data-k="${k}" data-t="${t}">−</button><button class="pri" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}">+</button></div></div>`).join('')}</div><p class="rule">Әр командаға таймерді «↺ Қайта» арқылы жаңадан қосыңыз.</p>`},
+cards(s,i){if(st.open==null)return head(s,i)+`<div class="legend">${[0,1].map(t=>`<span><i style="background:var(--${TM[t].toLowerCase()})"></i>${nm(t)} сұрақтары</span>`).join('')}</div><div class="qg">${s.items.map((q,j)=>{const k=s.id+':'+j,r=st.res[k],t=j%2;return `<button class="qc ${TM[t]} ${r?'done':''}" data-act="open" data-v="${j}"><small>${nm(t)}</small>${j+1}<em>${r==='ok'?'✓':r==='no'?'✗':''}</em></button>`}).join('')}</div>`;
+const j=st.open,q=s.items[j],k=s.id+':'+j,t=j%2;
+return head(s,i)+`<div class="card"><div class="turn ${TM[t]}">Жауап береді: ${nm(t)} · ${j+1}-сұрақ</div><div class="big">${q[0]}</div>${st.rev[k]?`<div class="ans">Жауабы: ${q[1]}</div>`:''}
+<div class="row" style="margin-top:20px">${revB(k)}<button class="ok" data-act="res" data-v="ok">✓ Дұрыс +1</button><button class="no" data-act="res" data-v="no">✗ Қате</button><span style="flex:1"></span><button data-act="close">▦ Барлық сұрақтар</button>${j<s.items.length-1?`<button class="pri" data-act="open" data-v="${j+1}">Келесі сұрақ →</button>`:''}</div></div>`},
+speed(s,i){const k=s.id+':c',v=st.aw[k]||[0,0],r=st.rev[k];return head(s,i)+`<div class="ex">${s.items.map((e,j)=>`<div class="card"><i>${j+1}</i>${e[0]}${r?`<div><span class="ans">= ${e[1]}</span></div>`:''}</div>`).join('')}</div>
+<div class="row" style="margin-top:18px">${revB(k)}${[0,1].map(t=>`<div class="row card" style="padding:8px 12px"><b>${nm(t)}: ${v[t]} / ${s.max}</b><button data-act="dec" data-k="${k}" data-t="${t}">−</button><button class="tb ${TM[t]} on" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}">+</button></div>`).join('')}</div>`},
+tasks(s,i){return head(s,i)+`<div class="tl">${s.items.map((q,j)=>{const k=s.id+':'+j;return `<div class="card"><div class="no1">${j+1}</div><div><div class="q">${q[0]}</div>${st.rev[k]?`<div class="ans">Жауабы: ${q[1]}</div>`:''}</div><div class="acts">${revB(k)}${tb(k,0,s.p,0)}${tb(k,1,s.p,0)}</div></div>`}).join('')}</div>`},
+buzz(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j;return head(s,i)+`<div class="dots">${s.items.map((_,n)=>`<button class="${n===j?'on':''}" data-act="bi" data-v="${n}">${n+1}${st.aw[s.id+':'+n]&&(st.aw[s.id+':'+n][0]||st.aw[s.id+':'+n][1])?' ✓':''}</button>`).join('')}</div>
+<div class="card"><div class="big">${q[0]}</div>${st.rev[k]?`<div class="ans">Жауабы: ${q[1]}</div>`:''}<div class="row" style="margin-top:20px">${revB(k)}${tb(k,0,s.p,1,nm(0)+' тапты')}${tb(k,1,s.p,1,nm(1)+' тапты')}<span style="flex:1"></span>${j<s.items.length-1?`<button class="pri" data-act="bi" data-v="${j+1}">Келесі →</button>`:''}</div></div>`},
+final(){const a=tot(0),b=tot(1),w=a===b?-1:a>b?0:1;
+return `<div class="g2"><div class="card win">${CROWN}<div class="rule">${w<0?'Нәтиже':'Жеңімпаз команда'}</div><div class="big">${w<0?'Тең түсті!':nm(w)}</div><div class="rule" style="margin:auto">${a} : ${b}</div>
+<details><summary>Жүргізушінің қорытынды сөзі</summary><p>Осымен «Математика – ғылымдар патшасы» атты сайыс сабағымыз аяқталды. Бүгін сендер білімдеріңді, шапшаңдықтарыңды және ұйымшылдықтарыңды көрсеттіңдер. Математикадан алған білімдерің күнделікті өмірде қажет болсын! Қатысқандарыңа көп рақмет!</p></details>
+<div class="row" style="justify-content:center;margin-top:14px">${resetB()}</div></div>
+<div class="card"><table><thead><tr><th>Кезең</th><th class="n">${nm(0)}</th><th class="n">${nm(1)}</th></tr></thead><tbody>${S.slice(1,-1).map(s=>`<tr><td>${s.t}</td><td class="n">${sc(s.id,0)}</td><td class="n">${sc(s.id,1)}</td></tr>`).join('')}${st.adj[0]||st.adj[1]?`<tr><td>Әділқазы түзетуі</td><td class="n">${st.adj[0]}</td><td class="n">${st.adj[1]}</td></tr>`:''}</tbody><tfoot><tr><td>Барлығы</td><td class="n">${a}</td><td class="n">${b}</td></tr></tfoot></table></div></div>`}};
+let armed=false;
+const resetB=()=>`<button class="${armed?'no':''}" data-act="reset">${armed?'Иә, бәрін тазалау':'Ұпайларды тазалау'}</button>`;
+
+function render(stageChanged){const s=S[st.cur];tabs();board();$('#stage').innerHTML=R[s.type](s,st.cur);if(stageChanged)tset(s.time||0);else tdraw();if(s.type==='final'&&stageChanged)boom();save()}
+function go(i){i=Math.max(0,Math.min(S.length-1,i));if(i===st.cur)return;st.cur=i;st.open=null;armed=false;render(true);scrollTo(0,0)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,s=S[st.cur],t=+d.t;
+switch(d.act){
+case 'go':go(+d.v);return;case 'prev':go(st.cur-1);return;case 'next':go(st.cur+1);return;
+case 'fs':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return;
+case 'tgo':ttog();return;case 'trs':tset(T.total);return;
+case 'begin':st.names=[0,1].map(n=>($('#n'+n).value.trim()||('Команда '+(n+1))).slice(0,30));go(1);return;
+case 'reset':if(!armed){armed=true}else{const n=st.names;st=def();st.names=n;armed=false}break;
+case 'adj':st.adj[t]+=+d.v;break;
+case 'inc':{const v=st.aw[d.k]||[0,0];if(v[t]<+d.m){v[t]++;snd('ok')}st.aw[d.k]=v;break}
+case 'dec':{const v=st.aw[d.k]||[0,0];if(v[t]>0)v[t]--;st.aw[d.k]=v;break}
+case 'tog':{const v=st.aw[d.k]||[0,0],was=v[t]>0;if(d.x==='1'){v[0]=0;v[1]=0}v[t]=was?0:+d.p;st.aw[d.k]=v;if(!was)snd('ok');break}
+case 'rev':st.rev[d.k]=true;break;
+case 'open':st.open=+d.v;render(false);tset(s.time);ttog();return;
+case 'close':st.open=null;break;
+case 'res':{const j=st.open,k=s.id+':'+j,o=j%2;st.res[k]=d.v;st.rev[k]=true;st.aw[k]=d.v==='ok'?[o?0:1,o?1:0]:[0,0];clearInterval(T.iv);T.run=false;snd(d.v);break}
+case 'bi':st.bi[s.id]=+d.v;render(false);tset(s.time);return;
+}render(false)});
+
+document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'){go(st.cur+1)}else if(e.key==='ArrowLeft'){go(st.cur-1)}else if(e.key===' '&&T.total){e.preventDefault();ttog()}});
+
+function boom(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const col=['#a6e22e','#7c5cff','#f2b705','#ff4d4d','#20b25a'];const P=Array.from({length:180},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,w:6+Math.random()*8,v:2+Math.random()*4,r:Math.random()*6,s:(Math.random()-.5)*.2,c:col[Math.random()*5|0]}));let f=0;(function an(){x.clearRect(0,0,c.width,c.height);for(const p of P){p.y+=p.v;p.r+=p.s;x.save();x.translate(p.x+Math.sin(p.y/30)*10,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore()}if(++f<260)requestAnimationFrame(an);else x.clearRect(0,0,c.width,c.height)})();snd('end')}
+
+render(true);
+}
+</script>
+</body>
+</html>
