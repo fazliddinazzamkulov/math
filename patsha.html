@@ -45,34 +45,22 @@ h1,h2{margin:.12em 0 0;color:var(--h);font-weight:800;letter-spacing:-.02em;line
 </svg>
 
 <style>
-.top{display:flex;align-items:center;gap:20px;padding:14px max(3vw,16px);background:#fff}
-.top .nm{font-weight:800;color:var(--navy);white-space:nowrap}
-.prog{flex:1;display:grid;gap:6px}
-.prog .lb{display:flex;justify-content:space-between;gap:10px;font-size:.78em;color:var(--t);font-weight:600}
-.prog .lb b{color:var(--h)}
-.prog .br{height:8px;border-radius:999px;background:var(--seg);overflow:hidden}
-.prog .br i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--cyan));transition:width .5s}
-@media(max-width:700px){.top .nm{display:none}}
-</style>
-<header class="top">
-  <div class="nm">Ғылымдар патшасы</div>
-  <div class="prog" id="prog"></div>
-  <button data-act="panel" aria-label="Мұғалім панелі"><svg><use href="#i-menu"/></svg>Мұғалім</button>
-</header>
-
-<style>
-.sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:clamp(16px,1.6vw,24px) max(3vw,16px) 0}
-.tc{display:flex;align-items:center;gap:18px;padding:14px 26px}
-.tc .who{flex:1;display:grid;gap:8px}
-.tc .who b{display:flex;align-items:center;gap:10px;font-size:1.15em;font-weight:700;overflow-wrap:anywhere}
+.top{background:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1600px;margin:0 auto;padding:12px max(3vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;align-items:center}
+.sc{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:18px;padding:6px 18px;min-height:64px}
+.sc.B{flex-direction:row-reverse;text-align:right}
+.sc .tn{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc b{font-size:clamp(32px,2.6vw,52px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sc.A b{color:var(--navy)}.sc.B b{color:var(--cyanT)}
+.mid{text-align:center;font-size:.8em;color:var(--t);font-weight:600;line-height:1.3}
+.mid b{display:block;color:var(--h);font-size:1.25em;font-weight:800}
+.prog{height:4px;background:var(--seg);margin-top:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--cyan));transition:width .5s}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}.dA{background:var(--navy)}.dB{background:var(--cyan)}
-.tc .br{height:8px;border-radius:999px;background:var(--seg);overflow:hidden}.tc .br i{display:block;height:100%;border-radius:999px;transition:width .6s}
-.tc .pt{font-size:clamp(44px,3.6vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.tc .pt small{display:block;font-size:.24em;font-weight:600;color:var(--t);letter-spacing:0;text-align:right}
-.tA .pt{color:var(--navy)}.tB .pt{color:var(--cyanT)}
-.lead{background:var(--soft);color:var(--navy);border-radius:999px;padding:.15em .7em;font-size:.62em;font-weight:700}
+.top .mb{width:56px;padding:0}
+@media(max-width:760px){.top .in{grid-template-columns:1fr 1fr auto}.mid{grid-column:1/-1;order:-1}}
 </style>
-<section class="sb" id="sb"></section>
+<header class="top"><div class="in" id="hd"></div><div class="prog"><i id="pg"></i></div></header>
 
 <style>
 main{flex:1;width:100%;max-width:1600px;margin:0 auto;padding:clamp(20px,2.4vw,40px) max(3vw,16px)}
@@ -99,8 +87,31 @@ h2{font-size:clamp(34px,2.9vw,60px)}
 .tb .dot{width:12px;height:12px}
 .tb.on.A{background:var(--navy);border-color:var(--navy);color:#fff}.tb.on.B{background:var(--cyan);border-color:var(--cyan);color:#fff}
 .tb.on .dot{background:#fff}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.fh .tt{font-weight:700;color:var(--t)}.fh .tt b{color:var(--h)}
+.fh .timer{padding:8px 10px 8px 8px}.fh .timer .rg{width:clamp(70px,5vw,96px)}
+.qv{background:#fff;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;min-height:clamp(320px,58vh,700px)}
+.band{display:flex;align-items:center;gap:12px;padding:10px 12px 10px clamp(22px,2.4vw,40px);font-weight:700;font-size:1.15em;color:#fff}
+.band.A{background:var(--navy)}.band.B{background:var(--cyan)}.band.S{background:var(--soft);color:var(--navy)}
+.band .dot{background:#fff}
+.qv .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3vw,56px) clamp(22px,2.4vw,40px)}
+.qq{font-size:clamp(40px,4.2vw,88px);font-weight:800;line-height:1.12;letter-spacing:-.02em;text-wrap:balance;color:var(--h)}
+.qv .ans{font-size:clamp(24px,2vw,40px);align-self:flex-start;margin-top:.8em;padding:.5em .9em}
+.band .timer{margin-left:auto;background:rgba(255,255,255,.16);border-radius:18px;padding:4px 6px 4px 4px;gap:6px}
+.band.S .timer{background:#fff}
+.band .timer .rg{width:clamp(60px,4.2vw,78px)}
+.band .timer b{font-size:clamp(16px,1.1vw,22px)}
+.band.A .timer b,.band.B .timer b{color:#fff}
+.band.A .timer .rb,.band.B .timer .rb{stroke:rgba(255,255,255,.3)}.band.A .timer .rf,.band.B .timer .rf{stroke:#fff}
+.band .timer.warn .rf{stroke:var(--red)}
+.band .timer button{min-height:44px;width:44px;padding:0}
+.band.A .timer .go,.band.B .timer .go{background:#fff;color:var(--navy);border-color:#fff}
+.band.A .timer .rs,.band.B .timer .rs{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.qv .body .eb{margin-bottom:.6em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl button{min-height:46px;font-size:.85em}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-@media(max-width:760px){.sb,.g2{grid-template-columns:1fr}.sh{flex-direction:column}}
+@media(max-width:760px){.g2{grid-template-columns:1fr}.sh{flex-direction:column}}
 </style>
 <main id="stage"></main>
 
@@ -231,15 +242,15 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function tdraw(){const el=$('#timer');if(!el)return;el.querySelector('b').textContent=fmt(T.left);el.querySelector('.rf').style.strokeDashoffset=T.total?100*(1-T.left/T.total):0;el.classList.toggle('warn',T.left<=10&&T.left<T.total);el.querySelector('.go use').setAttribute('href',T.run?'#i-pause':'#i-play');el.querySelector('.go').setAttribute('aria-label',T.run?'Тоқтату':'Бастау')}
 const timerH=()=>`<div class="timer" id="timer"><div class="rg"><svg class="ring" viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="19"/><circle class="rf" cx="22" cy="22" r="19" pathLength="100"/></svg><b></b></div><div class="col"><button class="nv go" data-act="tgo">${ic('play')}</button><button class="rs" data-act="trs" aria-label="Қайта бастау">${ic('reset')}</button></div></div>`;
 const head=(s,i)=>`<div class="sh"><div><div class="eb">${i}-кезең / ${N}</div><h2>${s.t}</h2><p class="how">${s.how}</p><div class="pills">${s.pills.map(p=>`<span class="pill">${p}</span>`).join('')}</div></div>${timerH()}</div>`;
+const timerS=()=>`<div class="timer" id="timer"><div class="rg"><svg class="ring" viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="19"/><circle class="rf" cx="22" cy="22" r="19" pathLength="100"/></svg><b></b></div><button class="nv go" data-act="tgo">${ic('play')}</button><button class="rs" data-act="trs" aria-label="Қайта бастау">${ic('reset')}</button></div>`;
 const tb=(k,t,p,ex,lbl)=>`<button class="tb ${TM[t]} ${(st.aw[k]||[0,0])[t]>0?'on':''}" data-act="tog" data-k="${k}" data-t="${t}" data-p="${p}" data-x="${ex?1:0}">${dot(t)}${lbl||nm(t)} +${p}</button>`;
 const revB=k=>st.rev[k]?'':`<button data-act="rev" data-k="${k}">${ic('eye')}Жауабын көрсету</button>`;
 const ansH=(k,a)=>st.rev[k]?`<div class="ans"><span>Жауабы</span>${a}</div>`:'';
 
 function chrome(){const s=S[st.cur],i=st.cur;
-$('#prog').innerHTML=`<div class="lb"><span>${i===0?'Дайындық':i===S.length-1?'Сайыс аяқталды':`<b>${i}-кезең</b> / ${N}`}</span><span>${s.t}</span></div><div class="br"><i style="width:${Math.min(100,i/(S.length-1)*100)}%"></i></div>`;
-const a=tot(0),b=tot(1);
-$('#sb').style.display=(i===0||i===S.length-1)?'none':'';
-$('#sb').innerHTML=[0,1].map(t=>{const v=tot(t),ld=(t?b>a:a>b);return `<div class="card tc t${TM[t]}"><div class="who"><b>${dot(t)}${nm(t)}${ld?'<span class="lead">Алда</span>':''}</b><div class="br"><i style="width:${Math.min(100,Math.max(0,v)/MAX*100)}%;background:var(--${t?'cyan':'navy'})"></i></div></div><div class="pt">${v}<small>ұпай</small></div></div>`}).join('');
+const hid=i===0||i===S.length-1,scH=t=>hid?'<div></div>':`<div class="sc ${TM[t]}">${dot(t)}<span class="tn">${nm(t)}</span><b>${tot(t)}</b></div>`;
+$('#hd').innerHTML=scH(0)+`<div class="mid"><b>${i===0?'Ғылымдар патшасы':s.t}</b>${i===0?'Математикалық сайыс':i===S.length-1?'Сайыс аяқталды':`${i}-кезең / ${N}`}</div>`+scH(1)+`<button class="mb" data-act="panel" aria-label="Мұғалім панелі">${ic('menu')}</button>`;
+$('#pg').style.width=Math.min(100,i/(S.length-1)*100)+'%';
 $('#ft').classList.toggle('hide',i===0);
 $('#ft [data-act=next]').style.visibility=i===S.length-1?'hidden':'';
 $('#pls').innerHTML=S.map((x,j)=>`<button class="${j===i?'on':''}" data-act="go" data-v="${j}"><i>${j===0?'·':j===S.length-1?'★':j}</i>${x.t}</button>`).join('');
@@ -258,13 +269,13 @@ start(){return `<div class="hero"><div><div class="eb">5-сынып · таны�
 counter(s,i){const k=s.id+':c',v=st.aw[k]||[0,0];return head(s,i)+`<div class="g2">${[0,1].map(t=>`<div class="card cnt ${TM[t]}"><div class="eb">${nm(t)}</div><div class="n">${v[t]}</div><div class="row"><button data-act="dec" data-k="${k}" data-t="${t}" aria-label="Азайту">−</button><button class="nv" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}" aria-label="Қосу">+</button><span class="muted" style="margin-left:8px">ең көбі ${s.max}</span></div></div>`).join('')}</div>`},
 cards(s,i){if(st.open==null)return head(s,i)+`<div class="lg">${[0,1].map(t=>`<span>${dot(t)}${nm(t)} сұрағы</span>`).join('')}</div><div class="qg">${s.items.map((q,j)=>{const k=s.id+':'+j,r=st.res[k];return `<button class="qc ${r?'done':''}" data-act="open" data-v="${j}" aria-label="${j+1}-сұрақ">${dot(j%2)}${r?`<span class="st ${r}">${ic(r==='ok'?'ok':'x')}</span>`:''}${j+1}</button>`}).join('')}</div>`;
 const j=st.open,q=s.items[j],k=s.id+':'+j,t=j%2;
-return head(s,i)+`<div class="card"><div class="who2">${dot(t)}Жауап береді: ${nm(t)}</div><div class="eb">${j+1}-сұрақ</div><div class="q">${q[0]}</div>${ansH(k,q[1])}
-<div class="row" style="margin-top:24px">${revB(k)}<button class="nv" data-act="res" data-v="ok">${ic('ok')}Дұрыс</button><button data-act="res" data-v="no">${ic('x')}Қате</button><span class="sp"></span><button data-act="close">${ic('grid')}Барлық сұрақтар</button>${j<s.items.length-1?`<button data-act="open" data-v="${j+1}">Келесі сұрақ${ic('r')}</button>`:''}</div></div>`},
+return `<div class="qv"><div class="band ${TM[t]}">${dot(t)}Жауап береді: ${nm(t)}${timerS()}</div><div class="body"><div class="eb">${j+1}-сұрақ / ${s.items.length}</div><div class="qq">${q[0]}</div>${ansH(k,q[1])}</div></div>
+<div class="ctl">${revB(k)}<button class="nv" data-act="res" data-v="ok">${ic('ok')}Дұрыс</button><button data-act="res" data-v="no">${ic('x')}Қате</button><span class="sp"></span><button data-act="close">${ic('grid')}Барлық сұрақтар</button>${j<s.items.length-1?`<button data-act="open" data-v="${j+1}">Келесі сұрақ${ic('r')}</button>`:''}</div>`},
 speed(s,i){const k=s.id+':c',v=st.aw[k]||[0,0],r=st.rev[k];return head(s,i)+`<div class="ex">${s.items.map((e,j)=>`<div class="card"><i>№ ${j+1}</i>${e[0]}${r?`<em>= ${e[1]}</em>`:''}</div>`).join('')}</div>
 <div class="row" style="margin-top:24px">${revB(k)}<span class="sp"></span>${[0,1].map(t=>`<div class="card ctr" style="padding:10px 14px"><b>${dot(t)}${nm(t)}</b><button data-act="dec" data-k="${k}" data-t="${t}" aria-label="Азайту">−</button><span class="v">${v[t]}</span><button class="nv" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}" aria-label="Қосу">+</button></div>`).join('')}</div>`},
 tasks(s,i){return head(s,i)+`<div class="tl">${s.items.map((q,j)=>{const k=s.id+':'+j;return `<div class="card"><div class="num">${j+1}</div><div><div class="q">${q[0]}</div>${ansH(k,q[1])}<div class="row">${revB(k)}<span class="sp"></span>${tb(k,0,s.p,0)}${tb(k,1,s.p,0)}</div></div></div>`}).join('')}</div>`},
-buzz(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j;return head(s,i)+`<div class="seg">${s.items.map((_,n)=>`<button class="${n===j?'on':''}" data-act="bi" data-v="${n}">${n+1}-${s.id==='kup'?'жұмбақ':'сұрақ'}</button>`).join('')}</div>
-<div class="card"><div class="q">${q[0]}</div>${ansH(k,q[1])}<div class="row" style="margin-top:24px">${revB(k)}<span class="sp"></span>${tb(k,0,s.p,1,nm(0)+' тапты')}${tb(k,1,s.p,1,nm(1)+' тапты')}${j<s.items.length-1?`<button data-act="bi" data-v="${j+1}">Келесі${ic('r')}</button>`:''}</div></div>`},
+buzz(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j,w=s.id==='kup'?'жұмбақ':'сұрақ';return `<div class="qv"><div class="band S">${s.id==='kup'?'Санды таптың ба? Қолыңды көтер!':'Капитандар, бірінші кім жауап береді?'}${timerS()}</div><div class="body"><div class="eb">${j+1}-${w} / ${s.items.length}</div><div class="qq">${q[0]}</div>${ansH(k,q[1])}</div></div>
+<div class="ctl">${revB(k)}<span class="sp"></span>${tb(k,0,s.p,1,nm(0)+' тапты')}${tb(k,1,s.p,1,nm(1)+' тапты')}${j>0?`<button data-act="bi" data-v="${j-1}" aria-label="Алдыңғы">${ic('l')}</button>`:''}${j<s.items.length-1?`<button data-act="bi" data-v="${j+1}">Келесі ${w}${ic('r')}</button>`:''}</div>`},
 final(){const a=tot(0),b=tot(1),w=a===b?-1:a>b?0:1;
 return `<div class="g2"><div class="card win"><div class="eb">${w<0?'Нәтиже':'Жеңімпаз'}</div><div class="big">${w<0?'Тең түсті!':nm(w)}</div><div class="sc2">${nm(0)} ${a} : ${b} ${nm(1)}</div>
 <details><summary>Жүргізушінің қорытынды сөзі</summary><p>Осымен «Математика – ғылымдар патшасы» атты сайыс сабағымыз аяқталды. Бүгін сендер білімдеріңді, шапшаңдықтарыңды және ұйымшылдықтарыңды көрсеттіңдер. Математикадан алған білімдерің күнделікті өмірде қажет болсын! Қатысқандарыңа көп рақмет!</p></details></div>
