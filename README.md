@@ -51,6 +51,8 @@ O‘ng tomonda o‘qituvchi paneli / Справа панель учителя:
 
 Ҳавола: `https://fazliddinazzamkulov.github.io/math/bayes.html`
 
+Янги версия (Navy Clean, маржон қизил, iPhone услубидаги док): `https://fazliddinazzamkulov.github.io/math/bayes2.html`
+
 ---
 
 # Математика – ғылымдар патшасы · 5-сынып сайысы (`patsha.html`)
