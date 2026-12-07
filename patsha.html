@@ -229,15 +229,18 @@ h2{font-size:clamp(34px,2.9vw,60px)}
 .myst{width:clamp(180px,16vw,300px);aspect-ratio:1;border-radius:32px;border:4px dashed #C9D3E6;display:grid;place-items:center;font-size:clamp(90px,9vw,170px);font-weight:800;color:#C9D3E6}
 .myst.open{border:4px solid var(--navy);background:var(--navy);color:#fff}
 .nav3{display:inline-flex;gap:6px}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.side{height:auto;min-height:320px;flex-direction:column;border-radius:28px;border:3px solid;gap:14px;font-size:1.1em;white-space:normal;text-align:center}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);grid-template-rows:clamp(380px,56vh,620px);gap:20px;align-items:stretch}
+.side{width:100%;height:100%;min-height:0;overflow:hidden;flex-direction:column;border-radius:28px;border:3px solid;gap:14px;font-size:1.1em;white-space:normal;text-align:center}
 .side b{font-size:1.25em}.side small{font-weight:600;font-size:.8em;opacity:.8}
 .side i{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.8em;font-weight:800;color:#fff}
 .side i svg{width:44px;height:44px}
 .side.A{border-color:var(--navy);background:#EEF0F8;color:var(--navy)}.side.A i{background:var(--navy)}
 .side.B{border-color:var(--or);background:var(--orS);color:var(--orT)}.side.B i{background:var(--or)}
 .side.on.A{background:var(--navy);color:#fff}.side.on.B{background:var(--or);color:#fff}.side.on i{background:#fff;color:var(--navy)}
-.duel .qv{min-height:320px}
+.duel .qv{min-height:0;height:100%}
+.duel .qq{font-size:clamp(30px,2.8vw,58px)}.duel .qq.s2{font-size:clamp(26px,2.3vw,48px)}.duel .qq.s3{font-size:clamp(22px,1.9vw,40px)}
+.duel .ans{font-size:clamp(20px,1.6vw,32px)!important;margin-top:.5em}
+.qq.s2{font-size:clamp(34px,3.4vw,70px)}.qq.s3{font-size:clamp(28px,2.7vw,56px)}
 @media(max-width:900px){.lf{grid-template-columns:1fr}.rd{grid-template-columns:1fr}.duel{grid-template-columns:1fr 1fr}.duel .qv{grid-column:1/-1;order:-1}.lr{grid-template-columns:auto 1fr}.lr .rc{grid-column:1/-1}}
 .th{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px;flex-wrap:wrap}
 .th h2{font-size:clamp(30px,2.4vw,48px)}.th .how{margin:0;max-width:56ch;font-size:1.05em}
@@ -408,6 +411,7 @@ function treeSVG(t,n,N){const tier=(top,by,w)=>`<path d="M110 ${top}L${110-w} ${
  ${Array.from({length:Math.min(n,12)},(_,k)=>orn(k)).join('')}<polygon class="star ${n>=N?'lit':''}" points="${starPts(110,22,17,7.5)}"/></g></svg>`}
 const pager=s=>{const pg=st.bi[s.id]||0,n=Math.ceil(s.items.length/3);return `<div class="ctl"><div class="seg" style="margin:0">${Array.from({length:n},(_,g)=>`<button class="${g===pg?'on':''}" data-act="bi" data-v="${g}">${g*3+1}–${Math.min(s.items.length,g*3+3)} тапсырмалар</button>`).join('')}</div></div>`};
 function fx(t,txt){const el=$('#fx');el.className='fx';void el.offsetWidth;el.className='fx show '+(t==null?'X':TM[t]);el.innerHTML=`<div><b>${txt}</b>${t==null?'':`<span>${nm(t)}</span>`}</div>`;clearTimeout(fxT);fxT=setTimeout(()=>{el.className='fx'},1200)}
+const qs=x=>x.length>90?'s3':x.length>55?'s2':'';
 const ansH=(k,a)=>st.rev[k]?`<div class="ans"><span>Жауабы</span>${a}</div>`:'';
 
 function chrome(){const s=S[st.cur],i=st.cur;
@@ -432,16 +436,16 @@ start(){return `<div class="hero"><div><div class="eb">5-сынып · таны�
 counter(s,i){const k=s.id+':c',v=st.aw[k]||[0,0];return head(s,i)+`<div class="g2">${[0,1].map(t=>`<div class="card cnt ${TM[t]}"><div class="nm3">${dot(t)}${nm(t)}</div><div class="n">${v[t]}<span class="muted" style="font-size:.25em;font-weight:600"> / ${s.max}</span></div><div class="row"><button class="ib" data-act="dec" data-k="${k}" data-t="${t}" aria-label="Азайту">−</button><button class="aw ${TM[t]}" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}"><i>+1</i>Сөз айтты</button></div></div>`).join('')}</div>`},
 cards(s,i){if(st.open==null)return head(s,i)+`<div class="lg">${[0,1].map(t=>`<span><i class="${'d'+TM[t]}"></i>${nm(t)}</span>`).join('')}</div><div class="qg">${s.items.map((q,j)=>{const k=s.id+':'+j,r=st.res[k];return `<button class="qc ${TM[j%2]} ${r?'done':''}" data-act="open" data-v="${j}" aria-label="${j+1}-сұрақ">${r?`<span class="st ${r}">${ic(r==='ok'?'ok':'x')}</span>`:''}${j+1}</button>`}).join('')}</div>`;
 const j=st.open,q=s.items[j],k=s.id+':'+j,t=j%2,r=st.res[k];
-return `<div class="qv"><div class="band ${TM[t]}"><span class="no">№${j+1}</span>Жауап береді: ${nm(t)}${timerS()}</div><div class="body"><div class="qq">${q[0]}</div>${ansH(k,q[1])}</div></div>
+return `<div class="qv"><div class="band ${TM[t]}"><span class="no">№${j+1}</span>Жауап береді: ${nm(t)}${timerS()}</div><div class="body"><div class="qq ${qs(q[0])}">${q[0]}</div>${ansH(k,q[1])}</div></div>
 <div class="ctl">${revB(k)}<button data-act="close">${ic('grid')}Барлық сұрақтар</button><span class="sp"></span><div class="awg"><span>Ұпай</span><button class="aw ${TM[t]} ${r==='ok'?'on':''}" data-act="res" data-v="ok"><i>${r==='ok'?ic('ok'):'+1'}</i>Дұрыс</button><button class="awx ${r==='no'?'on':''}" data-act="res" data-v="no">${ic('x')}Қате</button></div>${j<s.items.length-1?`<button data-act="open" data-v="${j+1}">Келесі${ic('r')}</button>`:''}</div>`},
 speed(s,i){const k=s.id+':c',v=st.aw[k]||[0,0],r=st.rev[k];return head(s,i)+`<div class="ex">${s.items.map((e,j)=>`<div class="card"><i>№ ${j+1}</i>${e[0]}${r?`<em>= ${e[1]}</em>`:''}</div>`).join('')}</div>
 <div class="ctl">${revB(k)}<span class="sp"></span>${[0,1].map(t=>`<div class="awg"><span>${nm(t)}</span><button class="ib" data-act="dec" data-k="${k}" data-t="${t}" aria-label="Азайту">−</button><b style="font-size:1.5em;min-width:1.6em;text-align:center;color:var(--${t?'orT':'navy'})">${v[t]}</b><button class="aw ${TM[t]}" data-act="inc" data-k="${k}" data-t="${t}" data-m="${s.max}" style="padding:0 .4em"><i>+1</i></button></div>`).join('')}</div>`},
 tasks(s,i){const pg=st.bi[s.id]||0;return head(s,i)+`<div class="tl">${s.items.map((q,j)=>{if(Math.floor(j/3)!==pg)return '';const k=s.id+':'+j;return `<div class="card lr"><div class="num">${j+1}</div><div><div class="q">${q[0]}</div>${ansH(k,q[1])}</div><div class="rc">${revI(k)}${awC(k,0,s.p)}${awC(k,1,s.p)}</div></div>`}).join('')}</div>${pager(s)}`},
 life(s,i){const pg=st.bi[s.id]||0;return head(s,i)+`<div class="lf">${s.items.map((q,j)=>{if(Math.floor(j/3)!==pg)return '';const k=s.id+':'+j;return `<div class="card"><div class="row"><div class="ico">${ic(q[3])}</div><div><div class="eb">${j+1}-есеп</div><b style="font-size:1.15em">${q[2]}</b></div></div><div class="q">${q[0].replace(/(\d+(?:[:\/]\d+)?)/g,'<mark>$1</mark>')}</div>${ansH(k,q[1])}<div class="rc">${revI(k)}<span class="sp"></span>${awC(k,0,s.p)}${awC(k,1,s.p)}</div></div>`}).join('')}</div>${pager(s)}`},
-riddle(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j,r=st.rev[k];return `<div class="qv"><div class="band S"><span class="no">${j+1} / ${s.items.length}</span>Санды таптың ба? Қолыңды көтер!${timerS()}</div><div class="body"><div class="rd"><div class="myst ${r?'open':''}">${r?q[1]:'?'}</div><div class="qq">${q[0]}</div></div></div></div>
+riddle(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j,r=st.rev[k];return `<div class="qv"><div class="band S"><span class="no">${j+1} / ${s.items.length}</span>Санды таптың ба? Қолыңды көтер!${timerS()}</div><div class="body"><div class="rd"><div class="myst ${r?'open':''}">${r?q[1]:'?'}</div><div class="qq ${qs(q[0])}">${q[0]}</div></div></div></div>
 <div class="ctl">${revB(k)}<span class="nav3">${s.items.map((_,n)=>`<button class="ib ${n===j?'nv':''}" data-act="bi" data-v="${n}">${n+1}</button>`).join('')}</span><span class="sp"></span><div class="awg"><span>Кім тапты?</span>${awB(k,0,s.p,1)}${awB(k,1,s.p,1)}</div></div>`},
 duel(s,i){const j=st.bi[s.id]||0,q=s.items[j],k=s.id+':'+j;const side=t=>`<button class="side ${TM[t]} ${on(k,t)?'on':''}" data-act="tog" data-k="${k}" data-t="${t}" data-p="${s.p}" data-x="1"><i>${on(k,t)?ic('ok'):'+'+s.p}</i><b>${nm(t)}</b><small>капитаны</small></button>`;
-return `<div class="duel">${side(0)}<div class="qv"><div class="band S"><span class="no">№${j+1}</span>Капитандар!${timerS()}</div><div class="body"><div class="qq" style="font-size:clamp(32px,3vw,64px)">${q[0]}</div>${ansH(k,q[1])}</div></div>${side(1)}</div>
+return `<div class="duel">${side(0)}<div class="qv"><div class="band S"><span class="no">№${j+1}</span>Капитандар!${timerS()}</div><div class="body"><div class="qq ${qs(q[0])}">${q[0]}</div>${ansH(k,q[1])}</div></div>${side(1)}</div>
 <div class="ctl">${revB(k)}<span class="nav3">${s.items.map((_,n)=>`<button class="ib ${n===j?'nv':''}" data-act="bi" data-v="${n}">${n+1}</button>`).join('')}</span><span class="sp"></span><span class="muted" style="font-size:.85em">Бірінші дұрыс жауап берген капитанды басыңыз</span></div>`},
 tree(s,i){const v=st.aw['qys:c']||[0,0];tInit();
 return `<div class="th"><div><div class="eb">Қосымша кезең · 12 қадам</div><h2>${s.t}</h2></div><p class="how">${s.how}</p></div><div class="tg">${[0,1].map(t=>{const Q=TG[t],won=v[t]>=s.goal;return `<div class="tcol ${TM[t]} ${Q.picked!=null||tOver?'lock':''}"><div class="band ${TM[t]}">${dot(t)}${nm(t)}${won?' · Жеңімпаз!':''}<b>${v[t]} / ${s.goal}</b></div><div class="tbody"><div class="tw2">${treeSVG(t,v[t],s.goal)}</div><div class="tq"><div class="q">${Q.g?`<small>${Q.g}</small>`:''}<div>${frac(Q.q)}</div></div><div class="opts">${Q.opts.map((o,k)=>{let c='';if(Q.picked===k)c=o===Q.a?' ok':' no';else if(Q.picked!=null&&o===Q.a)c=' ok';return `<button class="opt${c}" data-act="opt" data-t="${t}" data-v="${k}">${frac(o)}</button>`}).join('')}</div></div></div></div>`}).join('')}</div>
