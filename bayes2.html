@@ -451,8 +451,6 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 .ich{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;background:#2B2D2A;color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums}
 .ich svg{width:18px;height:18px}
 .ich.al{background:var(--red)}
-.ich .nb{display:flex;gap:3px;align-items:flex-end;height:18px}
-.ich .nb i{width:4px;border-radius:2px;background:#8ED6A8;transition:height .12s}
 /* cards */
 .sheet{position:fixed;right:16px;bottom:96px;width:400px;max-width:calc(100vw - 32px);max-height:calc(100vh - 124px);overflow:auto;background:#FFFFFF;border-radius:28px;box-shadow:0 12px 40px rgba(37,55,123,.18);z-index:19;padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px;transform-origin:bottom right;animation:sheet .38s cubic-bezier(.25,1.25,.5,1)}
 .sheet.wide{width:440px}
@@ -541,18 +539,6 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 .gh{display:flex;align-items:center;gap:8px}
 .ui .gh input{flex:1;min-height:40px;border:0;background:none;padding:4px 0;font-weight:800;font-size:17px;font-family:var(--hd)}
 .gc p{margin:2px 0 0;color:var(--tx);font-size:14px}
-/* noise */
-.nbox{background:var(--bg);border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 12px 12px}
-.nbox svg.loud{animation:wob .45s ease-in-out infinite alternate;transform-origin:50% 90%}
-@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-.nlab{font-family:var(--hd);font-weight:800;font-size:22px;margin:0;color:var(--tx)}
-.nlab.sleep{color:var(--navy)}.nlab.mid{color:#C98A12}.nlab.loud{color:var(--red)}
-.nbar{position:relative;height:16px;background:var(--g);border-radius:999px}
-.nbar i{display:block;height:100%;width:0;border-radius:999px;background:var(--ok);transition:width .1s linear}
-.nbar b{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
-.ui input[type=range]{width:100%;accent-color:var(--red);min-height:0}
-.nsil{display:flex;justify-content:space-between;align-items:baseline}
-.nsil b{font-family:var(--hd);font-weight:800;font-size:34px;color:var(--navy);font-variant-numeric:tabular-nums}
 /* board */
 .cols{display:flex;gap:12px}
 .cols button{width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
@@ -569,7 +555,6 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 <div class="ui">
 <div id="island" hidden>
 <button class="ich" id="iTimer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><b id="iTv">05:00</b></button>
-<button class="ich" id="iNoise" hidden><span class="nb"><i></i><i></i><i></i><i></i></span><b id="iNv">Жим</b></button>
 <button class="ich" id="iPen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/></svg><b>Ёзиш</b></button>
 </div>
 
@@ -582,7 +567,6 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 <button class="dk" data-card="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg><span>Журнал</span></button>
 <button class="dk" data-card="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Танлаш</span></button>
 <button class="dk" data-card="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Гуруҳлар</span></button>
-<button class="dk" data-card="noise"><i class="dot"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 10v4M10 7v10M14 5v14M18 9v6"/></svg><span>Шовқин</span></button>
 <button class="dk" data-card="board"><i class="dot"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/></svg><span>Доска</span></button>
 <span class="sep"></span>
 <button class="dk" id="fs" aria-label="Тўлиқ экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>
@@ -638,18 +622,6 @@ body.idle #dock{transform:translate(-50%,140%);opacity:0}
 <button class="lnk mut" id="gzero">Балларни нолга тушириш</button>
 </section>
 
-<!-- noise -->
-<section class="sheet" id="c-noise" hidden aria-label="Шовқин ўлчагич">
-<div class="sh-h"><div><p class="ey">Микрофон</p><h2>Шовқин ўлчагич</h2></div><button class="x" data-close aria-label="Ёпиш"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="grp"><label class="tg" for="ngo">Шовқин ўлчагич<button class="sw" id="ngo" role="switch" aria-checked="false"></button></label></div>
-<div class="nbox"><div id="mon"></div><p class="nlab" id="nlab">Ўчиқ</p></div>
-<div class="nbar"><i id="nlvl"></i><b id="nmark"></b></div>
-<p class="mut" id="nstat">Ёқсангиз, браузер микрофонга рухсат сўрайди. Кейин 3 сония жим туринг — ўлчагич синфга мосланади.</p>
-<label class="rowi" style="gap:14px;font-weight:600;font-size:15px">Чегара<input type="range" id="nthr" min="30" max="90" step="1"><b id="nthrv" style="min-width:28px;text-align:right;color:var(--navy)">60</b></label>
-<div class="nsil"><span class="mut" style="font-size:15px;font-weight:600;color:var(--ink)">Жимлик вақти</span><b id="nsil">00:00</b></div>
-<div class="g2"><button class="btn ol" id="ncal">Қайта созлаш</button><button class="btn ol" id="nsilr">Нолга</button></div>
-</section>
-
 <!-- board -->
 <section class="sheet" id="c-board" hidden aria-label="Доска">
 <div class="sh-h"><div><p class="ey">Ёзиш</p><h2>Доска</h2></div><button class="x" data-close aria-label="Ёпиш"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -685,7 +657,7 @@ const GAME="<!DOCTYPE html>\n<html lang=\"kk\">\n<head>\n<meta charset=\"utf-8\"
 const KEY='teacher-panel-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.classes)||!S.classes.length)S={classes:[{id:'c1',name:'10-синф',students:[],picked:[],groups:[]}],cur:'c1',timerMin:5,norep:true,ng:3};
-S.tmode=S.tmode||'down';S.nthr=S.nthr||60;if(S.anim===undefined)S.anim=true;if(S.autoh===undefined)S.autoh=true;
+S.tmode=S.tmode||'down';if(S.anim===undefined)S.anim=true;if(S.autoh===undefined)S.autoh=true;
 S.classes.forEach(c=>{c.students.forEach(s=>{s.p=s.p||0});c.picked=c.picked||[];c.groups=c.groups||[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const C=()=>S.classes.find(c=>c.id===S.cur)||S.classes[0];
@@ -712,9 +684,8 @@ document.querySelectorAll('.dk[data-card]').forEach(b=>b.onclick=()=>openCard(b.
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeCard);
 
 /* island (live activities) */
-function island(){const t=tRun||(up()?el>0:(tLeft<tTotal&&tLeft>0))||tAlarm;$('#iTimer').hidden=!t;$('#iTimer').classList.toggle('al',tAlarm);$('#iNoise').hidden=!nOn;$('#iPen').hidden=!pen;$('#island').hidden=!(t||nOn||pen);document.querySelector('.dk[data-card=timer]').classList.toggle('live',!!t);document.querySelector('.dk[data-card=noise]').classList.toggle('live',nOn);document.querySelector('.dk[data-card=board]').classList.toggle('live',pen||wbOn)}
+function island(){const t=tRun||(up()?el>0:(tLeft<tTotal&&tLeft>0))||tAlarm;$('#iTimer').hidden=!t;$('#iTimer').classList.toggle('al',tAlarm);$('#iPen').hidden=!pen;$('#island').hidden=!(t||pen);document.querySelector('.dk[data-card=timer]').classList.toggle('live',!!t);document.querySelector('.dk[data-card=board]').classList.toggle('live',pen||wbOn)}
 $('#iTimer').onclick=()=>{if(open!=='timer')openCard('timer')};
-$('#iNoise').onclick=()=>{if(open!=='noise')openCard('noise')};
 $('#iPen').onclick=()=>setPen(false);
 
 /* dock auto-hide in full screen */
@@ -809,32 +780,8 @@ $('#glist').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;
 $('#glist').addEventListener('change',e=>{if(e.target.matches('input')){C().groups[+e.target.dataset.i].name=e.target.value.trim()||((+e.target.dataset.i+1)+'-гуруҳ');save()}});
 $('#gzero').onclick=e=>twoStep(e.currentTarget,()=>{C().groups.forEach(g=>g.score=0);save();renderGroups()});
 
-/* noise meter */
-const MC={off:'#E3E7EE',sleep:'#D6DEF4',mid:'#FFE3A6',loud:'#FFC2C4'};
-const ML={off:'Ўчиқ',sleep:'Жим',mid:'Бироз шовқин',loud:'Жуда шовқин!'};
-function monster(st){const c=MC[st],k='#1D1E1C',eyes=st==='loud'?`<circle cx="76" cy="90" r="15" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="124" cy="90" r="15" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="76" cy="92" r="6" fill="${k}"/><circle cx="124" cy="92" r="6" fill="${k}"/><ellipse cx="100" cy="127" rx="12" ry="14" fill="${k}"/>`:st==='mid'?`<circle cx="76" cy="92" r="10" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="124" cy="92" r="10" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="76" cy="95" r="4" fill="${k}"/><circle cx="124" cy="95" r="4" fill="${k}"/><path d="M89 122h22" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`:`<path d="M64 92q12 9 24 0M112 92q12 9 24 0M93 118q7 5 14 0" fill="none" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`;return `<svg class="${st}" viewBox="0 0 200 170" width="150" height="128" aria-label="${ML[st]}"><circle cx="58" cy="52" r="14" fill="${c}" stroke="${k}" stroke-width="3"/><circle cx="142" cy="52" r="14" fill="${c}" stroke="${k}" stroke-width="3"/><path d="M30 110C30 60 60 40 100 40C140 40 170 60 170 110C170 145 145 160 100 160C55 160 30 145 30 110Z" fill="${c}" stroke="${k}" stroke-width="3"/><ellipse cx="62" cy="112" rx="9" ry="6" fill="#FFB8B8"/><ellipse cx="138" cy="112" rx="9" ry="6" fill="#FFB8B8"/>${eyes}</svg>`}
-let nOn=false,nStream=null,nCtx=null,nAn=null,nRaf=null,nBase=null,nSamples=[],nT0=0,nSmooth=0,nSil=0,nLast=0,nMood='';
-const nbars=[...document.querySelectorAll('#iNoise .nb i')];
-function nMoodSet(m){if(m===nMood)return;nMood=m;$('#mon').innerHTML=monster(m);$('#nlab').textContent=ML[m];$('#nlab').className='nlab '+m;$('#iNv').textContent=ML[m]}
-function nUI(){setSw($('#ngo'),nOn);$('#nthr').value=S.nthr;$('#nthrv').textContent=S.nthr;$('#nmark').style.left=S.nthr+'%';$('#nsil').textContent=mmss(nSil);island()}
-async function nStart(){try{nStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('#nstat').textContent='Микрофон очилмади. Браузерда микрофонга рухсат беринг ва яна ёқинг.';return}
- nCtx=new(window.AudioContext||window.webkitAudioContext)();if(nCtx.state==='suspended')await nCtx.resume();const src=nCtx.createMediaStreamSource(nStream);nAn=nCtx.createAnalyser();nAn.fftSize=2048;src.connect(nAn);const data=new Float32Array(nAn.fftSize);
- nOn=true;nBase=null;nSamples=[];nT0=nLast=performance.now();nSmooth=0;nUI();
- const loop=now=>{nAn.getFloatTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];const db=20*Math.log10(Math.sqrt(sum/data.length)+1e-8);const dt=(now-nLast)/1000;nLast=now;
-  if(nBase==null){nSamples.push(db);$('#nstat').textContent='Синфни тинглаяпман… 3 сония жим туринг.';if(now-nT0>2500){const so=[...nSamples].sort((a,b)=>a-b);nBase=Math.min(so[Math.floor(so.length/2)],-35);$('#nstat').textContent='Тайёр. Синф жим бўлса, ҳайвонча ухлайди; шовқин бўлса, уйғонади.'}}
-  else{const lv=Math.max(0,Math.min(100,10+(db-nBase)*2.6));nSmooth=nSmooth*.8+lv*.2;const th=S.nthr,col=nSmooth>=th?'#E5484D':nSmooth>=th*.5?'#F2A93B':'#2E9E5B';$('#nlvl').style.width=nSmooth+'%';$('#nlvl').style.background=col;nbars.forEach((b,i)=>{b.style.height=Math.max(4,Math.min(18,nSmooth/100*18*(.6+((i*37)%10)/12)))+'px';b.style.background=col});nMoodSet(nSmooth<th*.5?'sleep':nSmooth<th?'mid':'loud');if(nSmooth<th){nSil+=dt;$('#nsil').textContent=mmss(nSil)}}
-  nRaf=requestAnimationFrame(loop)};
- nRaf=requestAnimationFrame(loop)}
-function nStop(){nOn=false;cancelAnimationFrame(nRaf);if(nStream)nStream.getTracks().forEach(t=>t.stop());if(nCtx)nCtx.close();nStream=nCtx=null;$('#nlvl').style.width='0';nMoodSet('off');$('#nstat').textContent='Ўчирилди.';nUI()}
-$('#ngo').onclick=e=>{e.preventDefault();nOn?nStop():nStart()};
-$('#nthr').oninput=e=>{S.nthr=+e.target.value;save();nUI()};
-$('#ncal').onclick=()=>{if(!nOn)return;nBase=null;nSamples=[];nT0=performance.now()};
-$('#nsilr').onclick=()=>{nSil=0;nUI()};
-/* video sound: mic off while a video plays (phones route sound to the earpiece and Windows lowers it while the mic is open) */
-let nResume=false;
-document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;
- v.addEventListener('play',()=>{v.muted=false;if(v.volume<.5)v.volume=1;if(nOn){nResume=true;nStop();$('#nstat').textContent='Видео вақтида ўчирилди.'}});
- const back=()=>{if(nResume){nResume=false;nStart()}};v.addEventListener('pause',back);v.addEventListener('ended',back)});
+/* video sound */
+document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.addEventListener('play',()=>{v.muted=false;if(v.volume<.5)v.volume=1})});
 
 /* settings */
 $('#anim').onclick=e=>{e.preventDefault();S.anim=!S.anim;save();applyAnim()};
@@ -871,7 +818,7 @@ stage.addEventListener('touchend',e=>{if(sx===null||pen||e.target.closest('video
 addEventListener('resize',fit);
 
 /* start */
-fit();applyAnim();setSw($('#autoh'),S.autoh);penUI();tDraw();renderStudents();nMoodSet('off');nUI();
+fit();applyAnim();setSw($('#autoh'),S.autoh);penUI();tDraw();renderStudents();
 const h=parseInt(location.hash.slice(1));
 slides[0].classList.add('active');
 go(h>=1&&h<=N?h-1:0);
