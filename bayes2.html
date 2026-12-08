@@ -830,6 +830,11 @@ $('#ngo').onclick=e=>{e.preventDefault();nOn?nStop():nStart()};
 $('#nthr').oninput=e=>{S.nthr=+e.target.value;save();nUI()};
 $('#ncal').onclick=()=>{if(!nOn)return;nBase=null;nSamples=[];nT0=performance.now()};
 $('#nsilr').onclick=()=>{nSil=0;nUI()};
+/* video sound: mic off while a video plays (phones route sound to the earpiece and Windows lowers it while the mic is open) */
+let nResume=false;
+document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;
+ v.addEventListener('play',()=>{v.muted=false;if(v.volume<.5)v.volume=1;if(nOn){nResume=true;nStop();$('#nstat').textContent='Видео вақтида ўчирилди.'}});
+ const back=()=>{if(nResume){nResume=false;nStart()}};v.addEventListener('pause',back);v.addEventListener('ended',back)});
 
 /* settings */
 $('#anim').onclick=e=>{e.preventDefault();S.anim=!S.anim;save();applyAnim()};
